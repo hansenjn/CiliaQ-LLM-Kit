@@ -1,0 +1,11 @@
+# VS Code: share only the project settings
+.vscode/*
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Linux
+*~
+.Trash-*
+.directory
