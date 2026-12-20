@@ -1,11 +1,14 @@
 # CiliaQ v0.1.7
 
-**Kit version:** 0.0.2 · **Last updated:** November 2026
+Superseded by `ciliaq/CILIAQ_v0.2.2.md` (static and time-lapse images) — use this file only for CiliaQ v0.1.7.
+
+**Kit version:** 0.0.3 · **Last updated:** December 2026
 **Verified against:** git tag `v0.1.7` of https://github.com/hansenjn/CiliaQ (`CiliaQMain.java`)
 **Sources:** source code, release notes v0.0.5–v0.2.1, GitHub issues, test runs (November 2026), CiliaQ wiki, CiliaQ SOP, CiliaQ paper
 
-Read `00_START_HERE.md` first. Its rules apply here too. v0.1.7 is the version for **time-lapse images** (v0.2.1 is
-not for them). For static 2D and 3D images use `ciliaq/CILIAQ_v0.2.1.md`. The settings that v0.1.7 shares with v0.2.1 are
+Read `00_START_HERE.md` first. Its rules apply here too. Among the older versions, v0.1.7 was the one for
+**time-lapse images** (v0.2.1 is not for them); today, use CiliaQ v0.2.2 for static and time-lapse images, and this
+file only to reproduce an analysis done with v0.1.7. The settings that v0.1.7 shares with v0.2.1 are
 described in more detail there; this file lists what differs.
 
 ---
@@ -88,24 +91,26 @@ Found in the v0.1.7 source, the release notes of v0.2.0 and v0.2.1, the GitHub i
 
 | issue | effect | status |
 |---|---|---|
-| **uncalibrated images** (unit "pixel", pixel size 1; GitHub #15) | **skeleton lengths 3× too long**; the first skeleton point at three times its position, so the base mark in `_CQ_SKL.tif` lies away from the skeleton, and orientation, bending index, profiles, arc lengths and the basal-stain orientation are wrong. Volume, surface and intensities are right. **Calibrate the image first** with its real pixel size and z step (any calibration avoids the bug, even 1 µm per pixel) `[measured]` | every version up to v0.2.1; fix planned for v0.2.2 |
+| **uncalibrated images** (unit "pixel", pixel size 1; GitHub #15) | **skeleton lengths 3× too long**; the first skeleton point at three times its position, so the base mark in `_CQ_SKL.tif` lies away from the skeleton, and orientation, bending index, profiles, arc lengths and the basal-stain orientation are wrong. Volume, surface and intensities are right. **Calibrate the image first** with its real pixel size and z step (any calibration avoids the bug, even 1 µm per pixel) `[measured]` | every version up to v0.2.1; fixed in v0.2.2 |
 | 2D images: the default exclusion excludes every cilium (GitHub #12) | no results at all for 2D images | fixed in v0.2.0 (automatic switch) |
 | basal-stain orientation searches **3 µm** around the skeleton ends (GitHub #16) | for cilia shorter than about 3 µm, base and tip are often swapped | 1 µm since v0.2.0 |
-| that radius is "3" in the image's unit, not µm | in a nm-calibrated image it is 3 nm | fix planned for v0.2.2 |
-| intensity profiles normalised to the reconstruction channel are never computed (a comparison with NaN is always false) | the normalised profile columns are 0 | every version up to v0.2.1; fix planned for v0.2.2 |
-| **`Maximum span` is not implemented**: a placeholder | every static cilium −1; the time-averaged value in time-lapse is a negative average (e.g. −1.17) | v0.2.0/v0.2.1 leave the static column empty and unnamed; implementation planned for v0.2.2 |
-| undefined values written as a replacement character (&#xFFFD;) or `∞` | e.g. "average of 10 % highest voxels" of objects under 5 voxels (0 / 0) | fix planned for v0.2.2 |
-| the time-lapse `_CQ_RP_3D` overview is saved as PNG | only the first frame is kept | fix planned for v0.2.2 |
+| that radius is "3" in the image's unit, not µm | in a nm-calibrated image it is 3 nm | fixed in v0.2.2 |
+| intensity profiles normalised to the reconstruction channel are never computed (a comparison with NaN is always false) | the normalised profile columns are 0 | every version up to v0.2.1; fixed in v0.2.2 |
+| **`Maximum span` is not implemented**: a placeholder | every static cilium −1; the time-averaged value in time-lapse is a negative average (e.g. −1.17) | v0.2.0/v0.2.1 leave the static column empty and unnamed; implemented in v0.2.2 |
+| undefined values written as a replacement character (&#xFFFD;) or `∞` | e.g. "average of 10 % highest voxels" of objects under 5 voxels (0 / 0) | fixed in v0.2.2 |
+| the time-lapse `_CQ_RP_3D` overview is saved as PNG | only the first frame is kept | fixed in v0.2.2 |
 | an image that was never saved stops the run with an unclear error | — | explained since v0.2.0 |
 | 3D visualizations on macOS can stop with a `VolatileOffscreenBuffer` error, at random (GitHub #5) | rerun the image | open |
-| **time-lapse: "Minimum size (A/B)" above 1 filters only the first frame** (found 2026-11-19; the same code measured in v0.2.1) | in the later frames the small A/B particles stay, so the A/B results of time-lapses (e.g. colocalized volumes) include them; with the setting at 1 (off) nothing changes | every version up to v0.2.1; fix planned for v0.2.2 |
-| a minimum cilium size of 0 | the run stops ("Illegal Capacity: -1"); use 1 or more | every version up to v0.2.1; fix planned for v0.2.2 |
-| pixel width ≠ height | CiliaQ notes that it uses the x calibration for both but keeps the height, so skeleton results differ from the same image with square pixels; make the pixels square first | every version up to v0.2.1; fix planned for v0.2.2 |
-| 32-bit images | the 3D overviews show no objects (IDs and scale bar only); measurements not affected | every version up to v0.2.1; fix planned for v0.2.2 |
-| masks with very many tiny pieces (very noisy masks) | slow: the time grows with the number of pieces times the foreground voxels | every version up to v0.2.1; fix planned for v0.2.2 |
-| `_CQ_SKL_info.txt` | names the skeleton image `/<name>_CQ_SKL_Skl.tif`; the file is `<name>_CQ_SKL.tif` | fix planned for v0.2.2 |
-| `_CQl.txt` with intensity A or B on, for an image that lacks that channel | 0 in its profile columns instead of empty cells | fix planned for v0.2.2 |
-| the multi-file manager | closing its window leaves CiliaQ waiting (start it again); a folder without read access, or `(`, `[`, `+` in a plain-text pattern, stops the pattern search; a file without an extension stops the run; after an image that fails, the progress window lists the next image as done too early | fix planned for v0.2.2 |
+| **time-lapse: "Minimum size (A/B)" above 1 filters only the first frame** | in the later frames the small A/B particles stay, so the A/B results of time-lapses (e.g. colocalized volumes) include them; with the setting at 1 (off) nothing changes | every version up to v0.2.1; fixed in v0.2.2 |
+| intensity thresholds too low (the threshold read the wrong part of its sorted values, and was 0 when half the voxels of a region or more were 0) | every "compared to BG" value and the colocalized length on the centre line too low | every version up to v0.2.1; fixed in v0.2.2 |
+| tangents and curvatures of long skeletons | can take hours | since v0.1.4; fixed in v0.2.2 |
+| a minimum cilium size of 0 | the run stops ("Illegal Capacity: -1"); use 1 or more | every version up to v0.2.1; fixed in v0.2.2 |
+| pixel width ≠ height | CiliaQ notes that it uses the x calibration for both but keeps the height, so skeleton results differ from the same image with square pixels; make the pixels square first | every version up to v0.2.1; fixed in v0.2.2 |
+| 32-bit images | the 3D overviews show no objects (IDs and scale bar only); measurements not affected | every version up to v0.2.1; fixed in v0.2.2 |
+| masks with very many tiny pieces (very noisy masks) | slow: the time grows with the number of pieces times the foreground voxels | every version up to v0.2.1; fixed in v0.2.2 |
+| `_CQ_SKL_info.txt` | names the skeleton image `/<name>_CQ_SKL_Skl.tif`; the file is `<name>_CQ_SKL.tif` | fixed in v0.2.2 |
+| `_CQl.txt` with intensity A or B on, for an image that lacks that channel | 0 in its profile columns instead of empty cells | fixed in v0.2.2 |
+| the multi-file manager | closing its window leaves CiliaQ waiting (start it again); a folder without read access, or `(`, `[`, `+` in a plain-text pattern, stops the pattern search; a file without an extension stops the run; after an image that fails, the progress window lists the next image as done too early | fixed in v0.2.2 |
 
 Also:
 - Without basal-body segmentation there are no basal-body counts; the ciliation rate needs a separate cell count.

@@ -10,7 +10,7 @@ segmentation settings for your images, correcting masks, choosing CiliaQ setting
 of the results. It works with any assistant (Claude, ChatGPT, Gemini, a local model, …) and with
 coding agents such as Claude Code.
 
-> **Work in progress (November 2026).** This kit is new and will change a lot in the coming weeks.
+> This kit is continuously revised, at least with every new CiliaQ plugin version released.
 > AI assistants can be wrong: check their advice against your own images — you remain responsible
 > for your analysis. Agents run real commands, so let them work only on copies of your data, ideally
 > in a sandbox. The kit comes without warranty and the authors accept no liability for its use; the
@@ -62,7 +62,7 @@ Each version of the kit is published as a
 - **Assistants that read the web:** give them the raw address of `00_START_HERE.md` at the
   release tag, `https://raw.githubusercontent.com/hansenjn/CiliaQ-LLM-Kit/<tag>/00_START_HERE.md`,
   with `<tag>` as shown on the release page. The other files have the same address with their
-  path, e.g. `…/<tag>/preparator/PREPARATOR_v0.2.0.md`.
+  path, e.g. `…/<tag>/preparator/PREPARATOR_v0.2.1.md`.
 - **Check for a newer release** before you start a new analysis. A copy saved weeks ago may be
   outdated; the release notes say what changed.
 
@@ -70,11 +70,12 @@ Each version of the kit is published as a
 
 | you want to… | attach `00_START_HERE.md` plus |
 |---|---|
-| segment cilia or improve a segmentation | `preparator/PREPARATOR_v0.2.0.md` and `ciliaq/CILIAQ_v0.2.1.md` |
+| segment cilia or basal bodies, or improve a segmentation | `preparator/PREPARATOR_v0.2.1.md` and `ciliaq/CILIAQ_v0.2.2.md` |
 | correct a segmentation by hand | `editor/EDITOR_v0.0.4.md` |
-| choose CiliaQ settings or interpret results | `preparator/PREPARATOR_v0.2.0.md` and `ciliaq/CILIAQ_v0.2.1.md` |
-| analyse time-lapse images | `preparator/PREPARATOR_v0.2.0.md` and `ciliaq/CILIAQ_v0.1.7.md` |
+| choose CiliaQ settings or interpret results | `preparator/PREPARATOR_v0.2.1.md` and `ciliaq/CILIAQ_v0.2.2.md` |
+| analyse time-lapse images | `preparator/PREPARATOR_v0.2.1.md` and `ciliaq/CILIAQ_v0.2.2.md` |
 | check which versions to use or whether results can be combined | `VERSIONS.md` |
+| work with an older version (Preparator v0.2.0, CiliaQ v0.2.1 or v0.1.7 are supported by the kit) | its file (`preparator/PREPARATOR_v0.2.0.md`, `ciliaq/CILIAQ_v0.2.1.md`, `ciliaq/CILIAQ_v0.1.7.md`) and `VERSIONS.md` |
 
 Not sure? Attach `00_START_HERE.md` alone — it tells the assistant which file it needs.
 
@@ -90,9 +91,9 @@ upload, post or send anything, including feedback to us (`agents/AGENT_GUIDE.md`
 
 | tool | version |
 |---|---|
-| CiliaQ Preparator | v0.2.0 |
+| CiliaQ Preparator | v0.2.1 (older: v0.2.0) |
 | CiliaQ Editor | v0.0.4 |
-| CiliaQ | v0.2.1 (static 2D and 3D images) and v0.1.7 (time-lapse) |
+| CiliaQ | v0.2.2 for static and time-lapse images (older: v0.2.1, v0.1.7) |
 
 Check yours in Fiji under `Plugins ▸ CiliaQ`. If your version differs, tell the assistant — the kit
 instructs it to say what does and does not apply. `VERSIONS.md` lists what changed between versions
@@ -105,7 +106,7 @@ and will be continuously updated and revised in the future with new versions com
 VERSIONS.md           version history, compatibility, which results can be combined
 preparator/           CiliaQ Preparator — segmentation settings
 editor/               CiliaQ Editor — manual correction
-ciliaq/               CiliaQ — analysis settings and results (v0.2.1 static, v0.1.7 time-lapse)
+ciliaq/               CiliaQ — analysis settings and results (v0.2.2; older: v0.2.1, v0.1.7)
 agents/               for agents that run the tools themselves
 LICENSE               the license of this kit
 CITATION.cff          citation information (GitHub's "Cite this repository")

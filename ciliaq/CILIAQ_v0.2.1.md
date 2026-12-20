@@ -1,8 +1,10 @@
 # CiliaQ v0.2.1
 
-**Kit version:** 0.0.2 · **Last updated:** November 2026
+Superseded by `ciliaq/CILIAQ_v0.2.2.md` — use this file only for CiliaQ v0.2.1.
+
+**Kit version:** 0.0.3 · **Last updated:** December 2026
 **Verified against:** git tag `v0.2.1` of https://github.com/hansenjn/CiliaQ (`CiliaQMain.java`)
-**Sources:** source code, release notes v0.0.5–v0.2.1, GitHub issues, test runs (November 2026), CiliaQ wiki
+**Sources:** source code, release notes v0.0.5–v0.2.1, GitHub issues, test runs (November–December 2026), CiliaQ wiki
 (Step 3 tutorial, Output Parameters, Q&As), CiliaQ SOP, CiliaQ paper
 
 Read `00_START_HERE.md` first. Its rules apply here too.
@@ -11,8 +13,8 @@ Read `00_START_HERE.md` first. Its rules apply here too.
 
 ## 0. Instructions to the assistant (CiliaQ-specific)
 
-1. **Static 2D and 3D images only.** v0.2.1 is not for time-lapse images; for those, CiliaQ v0.1.7
-   should be used (`ciliaq/CILIAQ_v0.1.7.md`). `[developer]`
+1. **Static 2D and 3D images only.** v0.2.1 is not for time-lapse images; for those, use CiliaQ v0.2.2 (or, to
+   reproduce an old analysis, v0.1.7, `ciliaq/CILIAQ_v0.1.7.md`). `[developer]`
 2. **Expect a beta warning.** When started from the menu, v0.2.1 shows a dialog calling itself a
    beta ("Version v0.2.0") and recommending v0.1.7; press OK, since Cancel stops CiliaQ. Macro runs
    skip it. For static images, the developer considers v0.2.1 suitable. `[code]` `[developer]`
@@ -120,7 +122,8 @@ cilium in 2D. `[code]`
 `[code]`
 
 - **Flags are off unless written** — including `increase-range-cilia`, `increase-range-intensity`,
-  `skeleton` and `save-3D-whole-image`, which are *on* by default in the dialog.
+  `skeleton` and `save-3D-whole-image`, which are *on* by default in the dialog. Exception:
+  `increase-range-basal-body` stays on when missing; a macro cannot switch it off.
 - **Missing required values stop the run with an error message** that names the first missing key:
   `reconstruction-channel`, `minimum-cilium-size`, `exclude`, `minimum-size-intensity`,
   `distance-curvature`, `gauss-xy` and `gauss-z` (with `skeleton`), `channel-A`/`-B` (with the
@@ -145,7 +148,7 @@ cilium in 2D. `[code]`
 Requires a segmented basal-body channel from the Preparator. Not available for time-lapse images:
 the analysis is cancelled. `[code]` `[wiki]`
 
-**Known issue in v0.2.1, fix planned for v0.2.2:**
+**Known issue in v0.2.1, fixed in v0.2.2:**
 `minimum-basal-body-size` has no effect. Basal-body objects are filtered by `minimum-cilium-size`
 instead, so basal bodies smaller than the minimum cilium size are dropped without a warning
 (a channel of 1–2-voxel spots gives zero basal bodies and only the log line `No BBs found in image`).
@@ -172,7 +175,7 @@ Any calibration avoids the bug, even 1 µm per pixel. `[code]` `[measured]`
   channels. If a *segmented* channel is given as A or B, use only the "colocalized volume"
   parameters from it. `[wiki]`
 - **Basal stain:** "available" uses the stain to decide which skeleton end is the base (within
-  1 µm of the skeleton ends since v0.2.0; strictly 1 in the image's unit, §8) without it, base and tip are assigned arbitrarily, so
+  1 µm of the skeleton ends since v0.2.0; strictly 1 in the image's unit, §8); without it, base and tip are assigned arbitrarily, so
   orientation vectors and profile directions are not meaningful. "Segmented" detects basal bodies
   (§3.6). `[release notes]` `[wiki]`
 
@@ -192,7 +195,7 @@ Any calibration avoids the bug, even 1 µm per pixel. `[code]` `[measured]`
 - **The segmentation method shapes the objects.** Canny 3D masks from the Preparator are wider than hysteresis masks
   (in a measured example 1.7× the volume, mostly in z) and join close cilia more easily; a too-low hysteresis low
   threshold widens masks and joins neighbours too. Volume and surface follow the mask; length much less. If CiliaQ
-  finds unusually long or fused cilia, fix the segmentation first (see `preparator/PREPARATOR_v0.2.0.md`). `[wiki]`
+  finds unusually long or fused cilia, fix the segmentation first (see `preparator/PREPARATOR_v0.2.1.md`). `[wiki]`
 
 ### 3.4 Skeleton
 
@@ -338,7 +341,7 @@ assistant must get right: `[wiki]`
 - **"Compared to background"** parameters use an automatic background threshold per image: the
   image is divided into 25 cuboids, the brightest 10 % of non-cilium voxels of each are collected,
   and threshold = mean + 1.5 × SD. `[wiki]` `[code]` For channels that may contain no real signal,
-  segment them with a fixed threshold in the Preparator instead (see `preparator/PREPARATOR_v0.2.0.md`).
+  segment them with a fixed threshold in the Preparator instead (see `preparator/PREPARATOR_v0.2.1.md`).
   `[developer]`
 - **Profiles normalised to the reconstruction channel** are 0 in v0.2.1 (§8); use the raw profiles in `_CQl.txt`.
 
@@ -349,7 +352,7 @@ body assigned", not zero. The 1 µm and 1–2 µm intensity shells are fixed rad
 calibration unit**, whatever it is: in a µm image they are 1 and 2 µm, in a nm image 1 and 2 nm. `[wiki]` `[code]`
 Basal-body positions in z are affected by the issue in §3.6.
 
-**Known issue in v0.2.1, fix planned for v0.2.2:** in z-stacks, the intensities around the basal
+**Known issue in v0.2.1, fixed in v0.2.2:** in z-stacks, the intensities around the basal
 body (`basalbody center A/B intensity`, `A/B intensity within 1 … to basal body`, `A/B intensity
 1-2 … to basal body`) are measured at the wrong height. The basal body's z is converted with the xy
 pixel size instead of the voxel depth, so the measurement sits near the first planes (on a test
@@ -377,7 +380,7 @@ the other basal-body columns. `[code]` `[measured]` `[developer]`
 | macro run ignores connectivity / skeleton / 3D output | flags not written | add `increase-range-cilia`, `skeleton`, … |
 | no or few cilia in the results | border exclusion, a too-high minimum size, or the wrong reconstruction channel | check `# excluded:` in the header, the exclusion option and the channel mapping in `_CQP.txt` |
 | lengths in pixels or implausible | image not calibrated / wrong voxel depth | check `Image ▸ Properties…`; manual calibration |
-| analysis cancelled with basal-body detection | time-lapse image | not supported; use v0.1.7 without basal-body detection |
+| analysis cancelled with basal-body detection | time-lapse image (v0.2.1 analyses static images only) | use CiliaQ v0.2.2 (time-lapse, basal bodies tracked; `ciliaq/CILIAQ_v0.2.2.md`) |
 | lengths about 3× too long, base mark away from the skeleton in `_CQ_SKL.tif` | uncalibrated image (§8) | calibrate with the real pixel size and z step, rerun |
 | `of total #: 0` in the header | known issue (§8) | count rows in `_CQs.txt` |
 | fewer basal bodies than expected, or `No BBs found in image` | basal bodies below the minimum cilium size are dropped (§8) | lower the minimum cilium size to the basal-body size; judge small cilia in the results |
@@ -391,16 +394,35 @@ the other basal-body columns. `[code]` `[measured]` `[developer]`
 
 ## 7. Further reading and not covered
 
-- Step 3 tutorial (based on older version, v0.1.4 `[developer]`): https://github.com/hansenjn/CiliaQ/wiki/Step-3---CiliaQ---Detecting-and-quantifying-cilia-from-the-segmented-image
+- CiliaQ tutorial (step 3 of the workflow; written for v0.1.4, now updated for v0.2.2, so newer options appear there):
+  https://github.com/hansenjn/CiliaQ/wiki/Detecting-and-quantifying-cilia-from-the-segmented-image-with-CiliaQ
 - Output parameters: https://github.com/hansenjn/CiliaQ/wiki/CiliaQ-Output-Parameters
-- Time-lapse analysis and CiliaQ v0.1.7: `ciliaq/CILIAQ_v0.1.7.md`.
+- Time-lapse analysis: `ciliaq/CILIAQ_v0.2.2.md` §2.6. CiliaQ v0.1.7 (to reproduce old analyses): `ciliaq/CILIAQ_v0.1.7.md`.
 - Not covered: CiliaQ versions before v0.1.7, segmentation
-  (`preparator/PREPARATOR_v0.2.0.md`), manual editing (`editor/EDITOR_v0.0.4.md`).
+  (`preparator/PREPARATOR_v0.2.1.md`; v0.2.0: `preparator/PREPARATOR_v0.2.0.md`), manual editing (`editor/EDITOR_v0.0.4.md`).
 
 ## 8. Known issues in v0.2.1 `[code]`
 
-Found in the source code, the GitHub issues and test runs (November 2026). Fixes are planned for v0.2.2.
+Found in the source code, the GitHub issues and test runs (November–December 2026). All fixed in v0.2.2; do not pool
+v0.2.1 results with v0.2.2 results (`VERSIONS.md` §2).
 
+- **Intensity thresholds are too low** (since the first release): the threshold read the wrong part of its sorted
+  values, and was 0 when half the voxels of a region or more were 0 (e.g. after background removal). Every "compared
+  to BG" value and the colocalized length on the centre line are affected. `[code]` `[measured]`
+- **Basal-body intensities within 1 / 1–2 µm** (since v0.2.0): where the shell reached beyond the first or last plane,
+  that plane was read again for each missing plane; in 2D images every basal body was affected, and the 1–2 µm value
+  included signal from within 1 µm. `[code]`
+- **Basal-body matching** measures to the nearest skeleton point, not to the nearer end as the dialog says, so a spot
+  lying on a cilium can win over the basal body at its base (often, where a second spot lies on or near the cilium). `[code]`
+  `[measured]`
+- **Branched cilia:** the skeleton point list can zigzag through junctions, so the bending index can be far too high
+  and the point list several times the cilium's length. Do not use bending values of branched cilia.
+  `[code]` `[measured]`
+- **With segmented basal bodies, the basal-body intensity columns of channel A or B are 0** when that channel is not
+  measured: not an intensity. `[code]`
+- **A voxel depth that is not a number** (e.g. `spacing=NaN` in the header of a 2D image) gives no skeleton lengths
+  and NaN z centres and volumes, without a message. `[code]`
+- **Tangents and curvatures of long skeletons** (e.g. flagella) can take hours. `[code]`
 - **Uncalibrated images give wrong skeleton results** (GitHub #15): with unit "pixel" and pixel size 1, lengths come
   out 3× too long, and the first skeleton point lies at three times its true position, so the base mark in
   `_CQ_SKL.tif` is away from the skeleton and orientation, bending index, profiles, arc lengths, the basal-stain
@@ -423,7 +445,7 @@ Found in the source code, the GitHub issues and test runs (November 2026). Fixes
 - **Undefined values** are written as a replacement character or `∞` (§4.2).
 - **The recorder** can write the CiliaQ line twice.
 
-Found in a code review of the next version and measured with v0.2.1 (19 November 2026); fixes planned for v0.2.2:
+Also fixed in v0.2.2:
 
 - **Segmented basal bodies and an image without any basal body** (empty basal-body channel): an error "PROBLEM:
   Multiple time points for basal bodies derived from single-timepoint image!", then the run stops, also for the rest
@@ -436,7 +458,7 @@ Found in a code review of the next version and measured with v0.2.1 (19 November
 - **`# excluded:`** also counts the cilia removed by the basal-body filter ("cilia without BBs"), under the name of
   the border option. `[code]`
 - **Pixel width ≠ height:** CiliaQ notes that it uses the x calibration for both, but keeps the height, so skeleton
-  results differ from the same image with square pixels (lengths of a test image 9.55 instead of 9.12 µm). Make the
+  results differ from the same image with square pixels (lengths about 5 % longer on a test image). Make the
   pixels square (`Image ▸ Properties…`) before the run. `[measured]`
 - **A basal-body channel number beyond the image's channels** (segmented): no error; the basal bodies are taken
   from the last channel. Check the channel mapping. `[measured]`

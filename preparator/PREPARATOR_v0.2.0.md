@@ -1,6 +1,8 @@
 # CiliaQ Preparator v0.2.0
 
-**Kit version:** 0.0.2 · **Last updated:** November 2026
+Superseded by `preparator/PREPARATOR_v0.2.1.md` — use this file only for CiliaQ Preparator v0.2.0.
+
+**Kit version:** 0.0.3 · **Last updated:** December 2026
 **Verified against:** git tag `v0.2.0` of https://github.com/hansenjn/CiliaQ_Preparator
 (`CiliaQPrepMain.java`, `canny3d_thresholder/`)
 **Sources:** source code, release notes v0.0.2–v0.2.0, CiliaQ wiki tutorials and Q&As (including the method pages
@@ -14,7 +16,7 @@ Read `00_START_HERE.md` first. Its rules apply here too.
 ## 0. Instructions to the assistant (Preparator-specific)
 
 1. **Use only the settings in §3, spelled exactly as written there.** In a macro, a misspelt value
-   does not fail — it silently falls back to a default (§3.6).
+   does not fail — it falls back to a default, with only an `unknown value for` line in the Log (§3.6).
 2. **Check the version.** This file describes v0.2.0. For **v0.1.2**, the segmentation guidance
    applies unchanged, because v0.2.0 produces byte-identical output with the same settings and
    ImageJ version, with the exceptions in `VERSIONS.md` §2 rule 5 `[release notes]`; but v0.1.2
@@ -111,8 +113,8 @@ Preferences can be loaded from `_CQP.txt` files written by v0.0.6 or later. `[co
 
 In a macro, keys carry the prefix `c1-`, `c2-`, … for the first, second, … channel to segment. **`<n>` counts the
 segmented channels; it is not the channel number in the image**: segmenting image channels 2 and 4 means
-`channels=2 c1-nr=2 … c2-nr=4 …`. The settings dialog shows both numbers in its title ("Insert processing settings
-for channel 1 with channel nr 2"). `[wiki]`
+`channels=2 c1-nr=2 … c2-nr=4 …`. The hysteresis and Canny 3D dialogs show both numbers ("Insert processing
+settings for channel 0 with channel nr 2"; v0.2.0 counts the segmented channels from 0). `[wiki]`
 
 | dialog field | macro key | value | default |
 |---|---|---|---|
@@ -198,11 +200,13 @@ whole but also keeps background specks, and a strict one drops the specks but th
 - **Custom values** (`CUSTOM threshold`) are applied unchanged to every image; brightness often differs between images
   of a batch, so an automatic pair is usually more robust. Test a few pairs on several images. `[wiki]`
 - **The low threshold must be below the high one.** If it is not, v0.2.0 shows a note for each affected image (in
-  the Log and the progress window), and the result is no hysteresis: simply everything above the low threshold (e.g.
-  Otsu low / Triangle high gave 302 objects, Triangle alone 304, §9 Example 5). `[code]` `[wiki]` `[measured]`
+  the Log and the progress window), and the result is no hysteresis: the 3D Suite's hysteresis keeps every voxel above
+  the high threshold, so the result is simply everything above the (lower) high value (e.g. Otsu low / Triangle high
+  gave 302 objects, Triangle alone 304, §9 Example 5). The note's own wording ("everything above the low threshold")
+  is inaccurate. `[code]` `[wiki]` `[measured]`
 - **The same method for both** works like a plain threshold; v0.2.0 warns before it starts. `[code]`
-- **Mostly-zero backgrounds:** the high method can return 0, so the pair inverts and everything above the low
-  threshold is kept; the same note appears. Use other methods or custom values (§7). `[code]` `[wiki]`
+- **Mostly-zero backgrounds:** the high method can return 0, so the pair inverts and everything above the high
+  threshold (every voxel above 0) is kept; the same note appears. Use other methods or custom values (§7). `[code]` `[wiki]`
 - The computed values are in `_CQP.txt` ("Hysteresis threshold(s) for channel …"), for numeric comparison of pairs.
 - Measured examples: §9, Example 5.
 
@@ -235,7 +239,9 @@ steep border is found like a bright one, so Canny 3D can keep dim parts that an 
 - **Alpha and sigma change mainly how wide the masks are**, not which objects are found. **Lower alpha** = a wider
   filter reach and wider masks; above the default 5 little changes. The filter works in voxel steps, so where the
   planes are further apart than the pixels its reach in µm is larger in z — likely why the masks widen mostly in z.
-  **Higher sigma** = wider masks, and close objects join. Usually keep **alpha ≥ 5 and sigma ≤ 1**. `[wiki]`
+  **Higher sigma** = wider masks, and close objects join. The wiki then advised **alpha ≥ 5 and sigma ≤ 1**; later tests
+  on noisy stacks found that sigma 1 needs preprocessing, or sigma 2 (`preparator/PREPARATOR_v0.2.1.md` §3.5; the
+  detector is the same). `[wiki]` `[measured]`
 - Canny 3D has its own blur. An additional blur (step 4) is usually not needed; with a pre-blur already applied,
   sigma 0.5 and 1 give nearly the same masks. `[wiki]`
 - Its thresholds are computed from the edge strength of the **whole stack**, per time point. Stack handling and
@@ -246,7 +252,7 @@ steep border is found like a bright one, so Canny 3D can keep dim parts that an 
 - Requires the **3D ImageJ Suite** update site.
 - Measured examples: §9, Example 5.
 
-> **Known bug in v0.2.0, to be fixed in the next version:** `Processing.java` tests `pS.lowThrAlgorithm == "Custom"`,
+> **Known bug in v0.2.0, fixed in v0.2.1:** `Processing.java` tests `pS.lowThrAlgorithm == "Custom"`,
 > but the list value is `"Custom Value"` (and `==` compares references), so Canny custom values are never applied.
 > **Symptoms:** the message "No enum constant ij.process.AutoThresholder.Method.Custom", and **the whole image becomes
 > one object**; on large stacks Fiji can run out of memory and stop with "Applying Canny 3D failed". `[code]` `[wiki]`
@@ -295,10 +301,10 @@ z step, cilia channel, other stains, bit depth, and **what will be measured**. A
   Background.
 - How wide is a sharp cilium, in pixels? A line across one cilium with `Analyze ▸ Plot Profile`,
   width at half height. This gives a scale for the radii. Measure it by hand: deriving it from an
-  automatic threshold mask was badly wrong on a test image where the threshold kept background.
+  automatic threshold mask can be badly wrong when the threshold keeps background.
   `[measured]`
 - **Low resolution?** At about 1 µm per pixel (e.g. tissue scans) a cilium is only 1–3 px wide and 2–15 px long and
-  often breaks into pieces. **Upscaling 2–3× before the Preparator can help** (`Image ▸ Scale…`, bilinear or
+  often breaks into pieces. **Upscaling 2–3× before the Preparator may help** (not tested; `Image ▸ Scale…`, bilinear or
   bicubic, all planes): it adds no information but gives the methods more pixels across each cilium. Then adjust
   every pixel-based setting (radii, minimum sizes) in the Preparator and CiliaQ, and check in
   `Image ▸ Properties…` that the pixel size was scaled too. Memory and run time grow with the pixel count (9× in
@@ -331,8 +337,9 @@ The Preparator applies these steps to each slice and then thresholds a projectio
 
 **3a. Subtract Background** — `Process ▸ Subtract Background…`, Preview on.
 
-- Objects wider than about twice the radius are removed; narrower ones stay. Start a little above
-  the width of a sharp cilium. `[wiki]`
+- Objects wider than about twice the radius are removed; narrower ones stay. Start at about three
+  times the width of a sharp cilium; lower it towards just above the width while background or blur remains.
+  `[wiki]`
 - **Decrease the radius** to remove more background, out-of-focus blur, or to even out brightness
   *between* cilia. In the tutorials, 10 → 5 px removed more background while keeping all cilia,
   and 1 px left essentially only cilia in a tissue image. `[wiki]`
@@ -356,13 +363,13 @@ the Preparator radius.
   threshold headroom is smallest.
 - **Pre-blur (step 1) or additional blur (step 4)?** If background subtraction is used and the
   image is noisy, a pre-blur lets the background estimate work on a smoother image; a pre-blur of
-  about a quarter of the rolling-ball radius is a reasonable start, and a pre-blur as large as the
+  about a third to half of the cilium width is a reasonable start, and a pre-blur as large as the
   radius largely cancels the background subtraction. Otherwise use the additional blur. Using both
   smooths twice; the plugin warns about it. `[code]` `[release notes]`
 
 **3c. Divide by Background** — consider only if brightness varies strongly across the field or
 along cilia and Subtract Background is not enough. Never on images whose background is (near) 0:
-the ratio becomes infinite or undefined and nothing is detected. Poor on 8-bit images. `[code]`
+the ratio becomes infinite or not a number, and background areas can become objects (§10). Poor on 8-bit images. `[code]`
 
 ### Step 4 — Test thresholds live
 
@@ -424,7 +431,7 @@ hysteresis low threshold widen masks mostly in z. `[wiki]`
 | bright cilia as fat blobs | inclusive threshold on very bright cilia | stricter method; hysteresis |
 | almost nothing kept | threshold near the maximum | check for bright particles (§7); more inclusive method |
 | everything kept | threshold at or below the background | check for a zero background and the hysteresis trap (§7) |
-| one object fills most of the stack (Canny 3D) | low threshold too low on the edge strength, or `Custom Value` in v0.2.0 | a stricter low method (e.g. Triangle instead of Li); never `Custom Value` in v0.2.0 |
+| one object fills a large part of the stack (Canny 3D) | low threshold too low on the edge strength, or `Custom Value` in v0.2.0 | a stricter low method (e.g. Triangle instead of Li); never `Custom Value` in v0.2.0 |
 | hollow cilia near the top/bottom of the stack (Canny 3D) | edge detection at the z border | usually fine: CiliaQ's blur before skeletonization fills them `[wiki]` |
 
 ### Step 7 — Decide, check on more images, stop
@@ -475,7 +482,7 @@ Method-specific keys to add:
 
 ```
 hysteresis:  "c1-method=[HYSTERESIS threshold] c1-hyst-low=[Triangle] c1-hyst-high=[Otsu] "
-             custom values: "c1-hyst-low=[CUSTOM threshold] c1-hyst-low-thr=862 c1-hyst-high=[CUSTOM threshold] c1-hyst-high-thr=4680 "
+             custom values (these work in v0.2.0; only Canny 3D's Custom Value does not): "c1-hyst-low=[CUSTOM threshold] c1-hyst-low-thr=<low> c1-hyst-high=[CUSTOM threshold] c1-hyst-high-thr=<high> " (values measured on the user's images)
 custom:      "c1-method=[CUSTOM threshold] c1-custom-thr=1500 "
 Canny 3D:    "c1-method=[CANNY 3D] c1-canny-sigma=1.0 c1-canny-alpha=5.0 c1-canny-low=[Triangle] c1-canny-high=[Otsu] "
              (no c1-stack / c1-separate-timesteps needed for Canny 3D; no Custom Value in v0.2.0)
@@ -570,11 +577,13 @@ as result rows, `ciliaq/CILIAQ_v0.2.1.md` §4.2) can then provide also a quantit
   same mask, so trying more threshold algorithms changes nothing; preprocessing and method choice
   matter instead. Spot it as a huge histogram spike at 0 with an empty gap above it. `[measured]`
 - **Hysteresis on mostly-zero images** — the high-threshold algorithm can return 0, the pair
-  inverts, and the result becomes everything above the low threshold. The Log warns per image.
+  inverts, and the result becomes everything above the high threshold, i.e. every voxel above 0. The Log warns per
+  image.
   Use custom values or different algorithms. `[release notes]`
 - **Bright particles** — aggregates or dirt stretch the histogram (§6.2) and most cilia vanish.
   Re-image, crop them out, or use a fixed threshold. `[wiki]` `[developer]`
-- **Divide by Background on a (near-)zero background** — nothing is detected. `[code]`
+- **Divide by Background on a (near-)zero background** — the ratio is not a number or infinite there; background
+  areas can become objects (§10). Prefer Subtract Background. `[code]`
 - **Radii are in pixels.** A setting tuned at one pixel size is wrong at another; convert when
   reusing settings across acquisitions.
 - **Blurs are 2D only** — no smoothing along z but that is usually not a problem since most
@@ -594,9 +603,9 @@ as result rows, `ciliaq/CILIAQ_v0.2.1.md` §4.2) can then provide also a quantit
 
 The Preparator can segment more than one channel (`channels=2`, keys `c2-…`). Common uses:
 
-- **Basal bodies** — for CiliaQ v0.2.x basal-body detection in static 2D and 3D images
-  (see `ciliaq/CILIAQ_v0.2.1.md` §3.6; in v0.2.1, basal bodies smaller than CiliaQ's minimum cilium
-  size are dropped, §2.5). A basal body is a dot, not a line: give it its own settings, typically less blur and no
+- **Basal bodies** — for CiliaQ's basal-body detection (see `ciliaq/CILIAQ_v0.2.1.md` §3.6 and §2.5: CiliaQ v0.2.1
+  analyses static images only and drops basal bodies smaller than the minimum cilium size; CiliaQ v0.2.2 also
+  time-lapses, with its own minimum basal-body size, `ciliaq/CILIAQ_v0.2.2.md`). A basal body is a dot, not a line: give it its own settings, typically less blur and no
   gap bridging; do not copy the cilia settings with only the channel number changed. `[developer]`
 - **A protein of interest** — to measure its overlap with cilia in CiliaQ. If some images may have
   no real signal (controls), use a `CUSTOM threshold` determined from background to threshold the
@@ -643,8 +652,7 @@ https://github.com/hansenjn/CiliaQ/wiki/Q&A:-The-detected-ciliary-objects-(_RP_3
 **Example 5 — one stack, every threshold setting varied (method pages, November 2026).** An ICC IF image of cilia,
 2048 × 2048 px, 14 planes, 0.07 µm per pixel, 0.70 µm between planes; preprocessing in all runs: pre-blur 2,
 Subtract Background 15; MIP stack handling unless stated; binary output; objects counted 26-connected, as CiliaQ
-does, for the whole field. Measured with v0.2.0 for the wiki pages and rerun with a build of the tag v0.2.0
-(November 2026): every number reproduced. `[wiki]` `[measured]`
+does, for the whole field. Measured with v0.2.0. `[wiki]` `[measured]`
 
 | run | thresholds | objects | what it looked like |
 |---|---|---|---|
@@ -674,8 +682,16 @@ https://github.com/hansenjn/CiliaQ/wiki/Canny-3D-in-CiliaQ-Preparator
 
 ---
 
-## 10. Known issues in v0.2.0 (to be fixed in the next version) `[code]`
+## 10. Known issues in v0.2.0 (fixed in v0.2.1) `[code]`
 
+- **Automatic thresholds one bin lower than ImageJ's Threshold dialog** with ImageJ 1.54g (October 2023) or later,
+  per slice, of the projection and of 2D images (also hysteresis low/high); with ImageJ 1.54f or older they equal the
+  dialog. One bin is one grey level in 8-bit, one of the 256 bins between minimum and maximum in 16- and 32-bit; on
+  test images the affected runs had a median 5 % more foreground voxels, up to about a third. The stack histogram is
+  not affected. `_CQP.txt` records the ImageJ version. Do not merge with v0.2.1 results (`VERSIONS.md` §2).
+  `[code]` `[measured]`
+- **Voxels that are not a number pass every threshold** (only in 32-bit data, e.g. after Divide by Background on a
+  zero background): with a binary style, areas without a value become objects. `[code]` `[measured]`
 - **Canny 3D `Custom Value`** is never applied: "No enum constant …Method.Custom", the whole image becomes one
   object, on large stacks "Applying Canny 3D failed". The recorder also omits `canny-low-thr` / `canny-high-thr`.
   Use automatic methods. (§3.5) `[wiki]` `[measured]`
@@ -689,7 +705,9 @@ https://github.com/hansenjn/CiliaQ/wiki/Canny-3D-in-CiliaQ-Preparator
 
 ## 11. Not covered here
 
-- CiliaQ's own settings and results: `ciliaq/CILIAQ_v0.2.1.md`.
+- CiliaQ's own settings and results: `ciliaq/CILIAQ_v0.2.2.md` (the version current with this Preparator:
+  `ciliaq/CILIAQ_v0.2.1.md`).
 - Manual correction: `editor/EDITOR_v0.0.4.md`.
 - Running headless or in batch by an agent: `agents/AGENT_GUIDE.md`.
-- Preparator versions other than v0.2.0 (and v0.1.2 as described in §0).
+- Other Preparator versions: v0.2.1 in `preparator/PREPARATOR_v0.2.1.md`; v0.1.2 as described in §0; older versions
+  are not covered.
