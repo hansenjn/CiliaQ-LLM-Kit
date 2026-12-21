@@ -24,6 +24,8 @@ described in more detail there; this file lists what differs.
 4. **2D images:** the default exclusion `cilia touching x or y or z borders` excludes every cilium in a 2D image
    (every object touches the z borders). Choose `cilia touching x or y borders`. `[code]` `[wiki]`
 5. **Skeleton results of v0.1.7 must never be pooled with versions before v0.1.7** (§4). `[release notes]`
+6. **Label images of Preparator v0.2.1** (ridge detection, expansion from seeds) are read as masks here: touching
+   cilia join into one object. Use CiliaQ v0.2.2 with label mode for them (`ciliaq/CILIAQ_v0.2.2.md`). `[code]`
 
 ---
 

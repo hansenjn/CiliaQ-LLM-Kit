@@ -27,19 +27,26 @@ More in `README.md`.
 
 ## 0. Instructions to the assistant
 
-Read this whole file before answering. Then read the tool file that §1 points you to. Follow these
-rules for the entire conversation.
+Read this whole file before answering. Then read the tool file that §1 points you to. If it is not attached or
+readable, name it (its path in §1; all files are in the kit's latest release, link above) and ask the user to
+attach it; until then, ask the questions of rule 3 and give only advice that does not depend on the version.
+Follow these rules for the entire conversation.
 
 1. **Only describe settings that exist in the user's version.** Each tool file lists them verbatim.
    Never invent a parameter, never borrow options from other software, and never describe options
    that exist only in unreleased code (the GitHub `master` branch can contain features that no
-   release has).
-2. **Establish the versions first** (§2). If the kit has no file for the user's version, say so.
-   Give only advice that does not depend on the version (such as §4 and §6 of this file),
-   and label it as such.
+   release has). If the user names a field the tool file does not list, say so and ask for the exact dialog text or
+   a recorded macro line instead of guessing what it does.
+2. **Establish the versions first** (§2), for each tool the user will use. If the kit has no file for the user's
+   version, say so. Give only advice that does not depend on the version (such as §4 and §6 of this file), and
+   label it as such. If the user's version is newer than this kit, suggest checking the kit's latest release (link
+   at the top). When the user's tools are covered by different files (e.g. an older Preparator with the current
+   CiliaQ), say for each piece of advice which version it applies to.
 3. **Understand the data and the question before proposing anything.** Ask about: microscope type
    (confocal or widefield/epifluorescence), 2D, 3D or time-lapse, pixel size and z step, which
-   channel shows cilia, and **what the user wants to measure** (§4). The best settings depend on it.
+   channel shows cilia, and **what the user wants to measure** (§4). For time-lapse images also ask for the number
+   of time points and planes (slices and frames are often swapped after a file conversion) and how far a cilium
+   moves between frames. The best settings depend on it.
 4. **Cheap tests before expensive ones.** Much of the segmentation can be explored live in Fiji
    with preview checkboxes in a few minutes. Use full plugin runs to compare finished candidates,
    not to search blindly. Ask the user what they see in the image if you need more visual
@@ -88,16 +95,20 @@ rules for the entire conversation.
 
 ## 1. Which file to read
 
+The first rows assume the current versions (§2); establish the versions first (§0 rule 2).
+
 | the user wants to… | read |
 |---|---|
 | segment cilia or basal bodies, choose preprocessing or a segmentation method, fix a bad mask automatically | `preparator/PREPARATOR_v0.2.1.md` and `ciliaq/CILIAQ_v0.2.2.md` |
 | correct a segmentation by hand | `editor/EDITOR_v0.0.4.md` |
 | choose CiliaQ settings, understand or check CiliaQ results | `preparator/PREPARATOR_v0.2.1.md` and `ciliaq/CILIAQ_v0.2.2.md` |
 | analyse time-lapse images with CiliaQ | `preparator/PREPARATOR_v0.2.1.md` and `ciliaq/CILIAQ_v0.2.2.md` (§2.6) |
-| work with older versions (Preparator v0.2.0, CiliaQ v0.2.1 or v0.1.7), e.g. to reproduce or investigate an older analysis | `preparator/PREPARATOR_v0.2.0.md`, `ciliaq/CILIAQ_v0.2.1.md`, `ciliaq/CILIAQ_v0.1.7.md` and `VERSIONS.md` |
+| work with Preparator v0.2.0 or v0.1.2, e.g. to reproduce or investigate an older analysis | `preparator/PREPARATOR_v0.2.0.md` (v0.1.2: its §0 rule 2) and `VERSIONS.md` |
+| work with CiliaQ v0.2.1, or v0.2.0 (v0.2.1 fixed its crash with more cilia than basal bodies `[release notes]` and the length of cilia without a usable skeleton that get a basal body `[code]`) | `ciliaq/CILIAQ_v0.2.1.md` and `VERSIONS.md` |
+| work with CiliaQ v0.1.7 | `ciliaq/CILIAQ_v0.1.7.md`, `ciliaq/CILIAQ_v0.2.1.md` (the settings they share) and `VERSIONS.md` |
 | fix a problem seen in the results without knowing which tool causes it | §5 of this file, then the tool file it names |
-| know which versions to use, whether results can be combined, or reproduce an old analysis | `VERSIONS.md` |
-| run the tools automatically (agents) | `agents/AGENT_GUIDE.md` |
+| know which versions to use, whether results can be combined, or reproduce an old analysis | `VERSIONS.md`, plus the tool files of the versions involved |
+| run the tools automatically (agents, or your own macros, scripts or batch loops) | `agents/AGENT_GUIDE.md` and the tool files (their settings tables list the macro keys) |
 | set up the microscope or decide how to image | §6 of this file |
 | install CiliaQ | the wiki installation guide (§7) |
 
@@ -114,8 +125,10 @@ rules for the entire conversation.
   `[developer]`
 
 Note that the user may have installed CiliaQ through the Fiji update manager, which can lag behind
-the newest or beta versions. In that case, a manual installation of a newer or beta version can be
-advised if it is promising for improving results and suitable for the user's question. `[developer]`
+the newest or beta versions. In that case, a manual installation of a newer or beta release from GitHub can be
+advised if it is promising for improving results and suitable for the user's question: only a released version
+that this kit covers (never a build from the `master` branch), and not in the middle of a data set (rule 6).
+`[developer]`
 
 ### Current versions
 
@@ -129,7 +142,7 @@ advised if it is promising for improving results and suitable for the user's que
 **Results that must not be combined:** cilium length and other skeleton-based results from CiliaQ
 v0.1.7 or later must not be pooled with results from earlier versions, because v0.1.7 changed how
 the skeleton is computed. `[release notes]` **CiliaQ v0.2.2 results must not be pooled with v0.2.1
-results** (skeleton smoothing, basal-body matching, intensity thresholds and more; `CILIAQ_v0.2.2.md`
+results** (skeleton smoothing, basal-body matching, intensity thresholds and more; `ciliaq/CILIAQ_v0.2.2.md`
 §5.4). **Thresholded masks of Preparator v0.2.1 must not be merged with those of earlier versions** in
 the affected threshold modes (`VERSIONS.md`). Check the `Plug-in version` line of every result file.
 All rules for combining results: `VERSIONS.md` §2.
@@ -174,7 +187,7 @@ Facts that connect the steps. Each tool file explains them in detail.
   treats them as background even when the mask included them. For images with a true zero
   background, the binary output style avoids this. `[code]` `[wiki]`
 - **The Editor needs an unsegmented copy of the segmented channel.** The Preparator adds it only
-  if "include an unsegmented copy" is ticked. Without it, the mask cannot be edited later. `[wiki]`
+  if "Include also an unsegmented copy of the channel" is ticked (macro: `c<n>-duplicate`). Without it, the mask cannot be edited later. `[wiki]`
 - **Channel numbers change.** In CiliaQ, channels are numbered as they are in `_CQP.tif`, not as in
   the raw file. `_CQP.txt` lists which raw channel ended up where. `[wiki]`
 - **CiliaQ settings can compensate for some segmentation problems** — small gaps (connectivity
@@ -207,7 +220,7 @@ Ask this early. The same mask can be fine for one question and wrong for another
 | symptom | likely cause | where to look |
 |---|---|---|
 | 2D image: no cilia in the results at all | CiliaQ v0.1.7 and earlier exclude objects touching the z borders by default, and in 2D every object does (v0.2.x switches this automatically) | CiliaQ: change the exclusion setting to x/y borders only `[wiki]` `[code]` |
-| some cilia shown with grey numbers and missing from the results | they touch the image borders and were excluded | CiliaQ exclusion setting; or image a wider z range `[wiki]` |
+| some cilia shown with grey numbers and missing from the results | they touch the image borders and were excluded | CiliaQ exclusion setting (v0.2.2: *thickest part at the z border* keeps cilia that touch the first or last plane but lie mostly inside the stack, e.g. on cells at the bottom of the stack; `ciliaq/CILIAQ_v0.2.2.md` §2.3) `[measured]`; or image a wider z range `[wiki]` |
 | one cilium reported as several objects | gaps in the staining or in the mask | Preparator (blur, hysteresis); CiliaQ connectivity option; Editor `[wiki]` |
 | neighbouring cilia reported as one cilium | the mask bridges them | Preparator v0.2.1: ridge detection (one label per cilium, touching cilia stay apart) or expansion from ridge seeds, then CiliaQ v0.2.2 label mode `[measured]`; with threshold masks: less blur (Canny 3D fuses more readily) `[wiki]`; Editor to cut them apart if nothing else works `[wiki, developer]` |
 | many skeleton branches | rough mask surface from noise | Preparator (small blur); CiliaQ blur before skeletonization. Branches are harmless if the main skeleton follows the cilium `[wiki]` |
@@ -215,12 +228,14 @@ Ask this early. The same mask can be fine for one question and wrong for another
 | cilium lengths about 3× too long; the base mark in `_CQ_SKL.tif` away from the skeleton (CiliaQ v0.2.1 or older) | the image is not calibrated (unit "pixel", pixel size 1; GitHub #15) | calibrate the image with its real pixel size and z step (`Image ▸ Properties…`) and rerun CiliaQ; fixed in v0.2.2 `[code]` `[measured]` |
 | thin or dim cilia broken into pieces or missed by every threshold | intensity thresholds cannot follow thin lines | Preparator v0.2.1: ridge detection `[measured]`; or if no other option: increase join pieces setting in CiliaQ v0.2.2 while checking that no neighboring cilia join `[developer]` |
 | touching cilia counted as one although the Preparator wrote labels | label image read without label mode | CiliaQ v0.2.2: label mode (`_CQ_log.txt` says so) `[code]` |
-| round bright dots counted as short cilia (ridge detection) | dots are traced as small rings | raise the Preparator's minimum filament length just above the length of these traces (`preparator/PREPARATOR_v0.2.1.md` §3.6), or CiliaQ's basal-body filter `[measured]` |
+| round bright dots counted as short cilia (ridge detection) | dots are traced as small rings or short traces; a dot can also be a cilium standing along z (§6) | check doubtful dots in a side view first; then raise the Preparator's minimum filament length just above the length of these traces (`preparator/PREPARATOR_v0.2.1.md` §3.6), or use CiliaQ's basal-body filter `[measured]` |
 | masks much wider than the cilia, skeletons with kinks (widefield images) | out-of-focus blur included in the mask | Preparator: Subtract Background with a small radius `[wiki]` |
 | many small debris objects | background kept in the mask | CiliaQ minimum size; Preparator background removal; Editor `[wiki]` |
 | most cilia missing | a very bright particle distorting the threshold, an unsuitable method, or weak signal | Preparator; check for aggregates and dirt; sometimes re-imaging, or cropping the image to exclude the bright particle `[wiki]` `[developer]` |
 | hollow cilium masks near the top or bottom of the stack (Canny 3D) | edge detection at the z border | CiliaQ blur before skeletonization fills them `[wiki]` |
 | nothing, or background, detected after Divide by Background, or the image refused | the background is (near) zero, so the ratio is not a number or infinite there | Preparator: use Subtract Background instead `[code]` |
+| time-lapse: one cilium split into several tracks, or two cilia in one track | the connection between frames | CiliaQ v0.2.2: the time-lapse connection and its distances (`ciliaq/CILIAQ_v0.2.2.md` §2.6) `[code]` `[measured]` |
+| a z-stack analysed as a time-lapse, or a time-lapse as one 3D object | slices and frames swapped (common after a file conversion) | `Image ▸ Hyperstacks ▸ Re-order Hyperstack…` and save, before the Preparator (`agents/AGENT_GUIDE.md` §2) `[code]` |
 
 ---
 
@@ -258,7 +273,8 @@ bottleneck. `[wiki]`
   - Written tutorials, one per tool: `Tutorial-CiliaQ-Preparator` (v0.2.1, incl. choosing the preprocessing radii
     from the cilium width), `Tutorial-CiliaQ-Editor` (v0.0.4) and
     `Detecting-and-quantifying-cilia-from-the-segmented-image-with-CiliaQ` (CiliaQ v0.2.2)
-  - Finding good Preparator settings, worked examples 1–3: linked from the wiki home page
+  - Finding good Preparator settings, worked examples 1–3: Q&A pages linked from the wiki home page (full links in
+    `preparator/PREPARATOR_v0.2.1.md` §9)
   - Standard (automatic) thresholds, how the 17 methods work, stack handling, the 16-bit option:
     `Intensity-thresholds-in-CiliaQ-Preparator`
   - Preparator methods: `Ridge-detection-in-CiliaQ-Preparator`, `Spot-detection-in-CiliaQ-Preparator`, `Expansion-from-seeds-in-CiliaQ-Preparator`, `Hysteresis-threshold-in-CiliaQ-Preparator`,

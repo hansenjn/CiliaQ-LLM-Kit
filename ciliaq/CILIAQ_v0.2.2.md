@@ -7,7 +7,7 @@ wiki (Step 3 tutorial, Output Parameters, Label images and joining, Basal body d
 paper
 
 Read `00_START_HERE.md` first. Its rules apply here too. This file stands alone: sections unchanged from
-`CILIAQ_v0.2.1.md` are repeated, and what differs or is new is covered in detail.
+`ciliaq/CILIAQ_v0.2.1.md` are repeated, and what differs or is new is covered in detail.
 
 ---
 
@@ -24,7 +24,8 @@ Read `00_START_HERE.md` first. Its rules apply here too. This file stands alone:
    their default (the time-lapse keys only for time-lapse images). A missing flag is never named: it is off. Write
    every value and every flag you mean (§2.4).
 4. **Ask for the settings block of `_CQ.txt`** (settings and counts), **its last line** (`Plug-in version:`), **a
-   few result rows, and the `_CQ_log.txt`** if one was written (§4.2) when judging a run. They contain no image data.
+   few result rows, and the `_CQ_log.txt`** if one was written (§4.2) when judging a run. They contain no image data, but
+   file names and results.
 5. **Keep skeleton settings and versions constant across a dataset.** Length and other skeleton results depend on
    the blur before skeletonization, on skeleton smoothing and the reference distance (§3.4), on the join gap (§3.3)
    and on the CiliaQ version (§5.4).
@@ -117,7 +118,7 @@ The dialog is grouped into five sections:
 | *Skeleton-based results (e.g. length, intensity profiles)* `Determine skeleton-based results` | `skeleton` (flag) | **on** |
 | `Gauss sigma before skeletonization XY \| Z (0 = off):` | `gauss-xy=`, `gauss-z=` | 2.00, 0.00 |
 | `Reference distance (curvature, smoothing) [calibrated unit]:` | `distance-curvature=` | 1.00 |
-| `Smooth the skeleton path over the reference distance (length, profiles, tangents)` | `smooth-skeleton` (flag) | **on** in the dialog; a macro without the flag: **off** (macros of v0.2.1 keep their lengths) |
+| `Smooth the skeleton path over the reference distance (length, profiles, tangents)` | `smooth-skeleton` (flag) | **on** in the dialog; a macro without the flag: **off** (macros of v0.2.1 keep their lengths, except as in §4.3) |
 | *Time-lapse (leave at default for non-timelapse images)* `Link cilia across time by` | `tl-tracking=[…]` (§2.6) | classic |
 | `-> Max tracking distance [calibrated unit]:` | `max-tracking-distance=` | 5.00 |
 | `-> Max frame gap [frames]:` | `max-frame-gap=` | 0 |
@@ -258,7 +259,8 @@ detection (one voxel per spot), keep the minimum basal-body size at 1. `[code]`
   - **Crossing cilia and close neighbours turning about each other** were linked wrongly with every setting: check
     them by eye.
 - **The max basal-body distance** (§2.5) `[guess]`: a little more than the gap seen between a basal body and the base
-  of its cilium (often 0.5–2 µm); too large lets a cilium take a neighbour's basal body.
+  of its cilium (often 0.5–2 µm, more at coarse z since the distance is 3D, §3.6); too large lets a cilium take a
+  neighbour's basal body.
 
 ---
 
@@ -375,7 +377,11 @@ apart than the maximum distance are rejected. **Changed in v0.2.2:** v0.2.1 meas
 (and to the cilium centre without a skeleton), so a spot lying on a cilium could win over the basal body at its base.
 Do not pool basal-body assignments across versions. `[code]` `[developer]`
 
-The skeleton is then extended to the basal-body centre, so the length includes the way to it. A cilium without any
+The skeleton is then extended to the basal-body centre, so the length includes the way to it. All these distances are
+in 3D (z scaled by the voxel depth): a basal body one to three 0.7 µm planes (0.7–2.1 µm) above or below the cilium's end uses
+much or all of a 2 µm maximum, and the extension adds that offset to the length. In two ICC IF z-stacks, 2 µm left basal
+bodies at the base of their cilia unassigned and 3 µm linked them; the extension then added 2–2.5 µm, more than the
+gap seen in a projection: check such lengths. `[code]` `[measured]` A cilium without any
 skeleton gets the straight line from its centre to its basal body as skeleton and length. A cilium whose skeleton
 stays in several parts gets no length or orientation (v0.2.1: the centre-to-basal-body line). `[code]`
 
@@ -421,8 +427,10 @@ run("CiliaQ v0.2.2",
     "save-3D-whole-image ");
 ```
 
-This line ran headless on the v0.2.2 release code without a "defaults were used" note. Leave out `smooth-skeleton`
-only to reproduce lengths of v0.2.1. For a CiliaQ Preparator label image, add `label-mode-cilia` and use `gauss-xy=1.000000`
+This line ran headless on the v0.2.2 release code without a "defaults were used" note. The 3D overviews
+(`save-3D-whole-image`) need much memory on large stacks (`agents/AGENT_GUIDE.md` §3.2). The agent guide's
+template uses the thickest-part z exclusion instead (§2.3), which kept cilia lying on the lowest planes in tests. Leave out `smooth-skeleton`
+only to come close to v0.2.1 lengths (exceptions in §4.3; still not poolable, §5.4). For a CiliaQ Preparator label image, add `label-mode-cilia` and use `gauss-xy=1.000000`
 (the drawn lines are thin already); keep `join-gap=0` unless CiliaQ notes labels in several pieces (then about 1 µm,
 §3.3); for a label time-lapse use `tl-tracking=[linear assignment (frame-to-frame)]` (§2.6).
 
@@ -436,8 +444,8 @@ All next to the input, named `<input name>_CQ…` (with the date option: `<input
 | `_CQs.txt` | results rows only (each ending with `Plug-in version:`); column header in `_CQ.txt`. Not written when there is no row (note "Did not save file …s.txt because empty") |
 | `_CQl.txt` | per skeleton point: coordinates, arc length, intensities, tangent, curvature |
 | **new** `_CQ_log.txt` | first line `Notifications and errors for image:` (tab) `<name>`; then one line per note, `NOTE` or `ERROR`, a tab, the message (as in the Preparator's report); the usual footer. Progress lines that are neither notes nor errors (skeleton bridges, join counts) are not in it. Written only when there is at least one note, also for an image that stopped with an error; otherwise an older `_CQ_log.txt` of the same name is deleted. An empty reconstruction channel is a `NOTE` (the image still gets its results files); a channel that is not segmented is an `ERROR` and the image is skipped |
-| `_CQ_RP.tif` | reconstruction after noise filtering, labelled with cilium IDs |
-| `_CQ_SKL.tif` | skeletons, labelled with IDs |
+| `_CQ_RP.tif` | reconstruction after noise filtering; the cilium IDs are an overlay (text), not pixel values |
+| `_CQ_SKL.tif` | skeletons, with the IDs as an overlay |
 | `_CQ_SKL_info.txt` | channel legend of `_CQ_SKL.tif` (skeleton, detected base), `Plug-in version` |
 | `_CQ_RP_3D`, `_CQ_SKL_3D` | 3D overviews, if chosen: `.png` for static images, `.tif` for time-lapse (v0.2.1 wrote `_RP_3D` as PNG for time-lapse too) |
 
@@ -468,7 +476,7 @@ mode they hold the label ID, for a binary mask a constant. They carry no biologi
 **Surface in label mode** counts the faces towards a touching cilium with another label too, so a cilium's surface does
 not depend on its neighbours. `[code]`
 
-**IDs** are assigned in scan order (x, then y, then z) and appear in the result images; excluded cilia are labelled in
+**IDs** are assigned in scan order (by the first voxel found: plane by plane, then by x, then by y) and appear in the result images; excluded cilia are labelled in
 a different colour and have no result rows. `[wiki]` `[code]`
 
 ### 4.3 Checking a run
@@ -486,7 +494,9 @@ a different colour and have no result rows. `[wiki]` `[code]`
   to all cilia; do not drop them silently. `[wiki]` Also when the skeleton falls into several parts
   (`# of found skeletons (quality parameter)` above 1): no length. A join gap bridges the parts of joined pieces.
   `[code]` An object with `# of found skeletons` 1 but empty skeleton cells had no path to measure, e.g. a round dot
-  that ridge detection traced as a small ring. `[code]` `[measured]`
+  that ridge detection traced as a small ring; other such rings get short lengths (0–1.1 µm in one test). On images
+  with many round dots most result rows can be such rings: filter by length, check by eye, and keep in mind that a
+  dot can be a cilium standing along z (side view). `[code]` `[measured]`
 - **At a z step about 20 times the pixel size or more** a tilted cilium may come out too
   long (steps between planes); smoothing helps. `[measured]`
 - **Skeleton smoothing (v0.2.2, `smooth-skeleton`):** the path is smoothed over the reference distance before the
@@ -494,7 +504,8 @@ a different colour and have no result rows. `[wiki]` `[code]`
   of -1 to +6 %, about -15 to +16 % per voxel size (synthetic, nine voxel sizes). A larger reference distance smooths
   more, so curved cilia get shorter: arcs of 2–3 µm radius measured 0.88–0.94 of their length at 1 µm (0.95–1.00
   without smoothing). Keep it near 1 µm. Without the flag a macro measures lengths as v0.2.1 did, except with
-  segmented basal bodies and in uncalibrated images (§5.4). `[measured]`
+  segmented basal bodies, in uncalibrated images, in images whose voxel depth was not a number and with non-square
+  pixels (§5.4). `[measured]`
 - **Lengths on ridge-detection masks** of ICC IF images: without smoothing (as v0.2.1) cilia came out too long by a
   roughly fixed amount (median 2.2 µm; the shortest cilia 3–3.5×), with their order kept. The cause is the steps
   between planes in the voxel skeleton. Smoothing reduces it (median ratio to traced length 1.44 → 1.21 and
@@ -538,7 +549,7 @@ All of these go to `_CQ_log.txt` (and to the progress window, or the Log in macr
 | "Label mode is on for the cilia, but channel N holds a single value …" | label mode on a binary mask; also a label image with one object only (a Preparator image with one filament per frame carries label 1 in every frame, and both this note and the one above appear) | turn label mode off (critical with by label ID); for a single Preparator label with linear assignment, none |
 | "Channel A (n) holds a single non-zero value …" | A or B is a mask | measure an unsegmented channel instead |
 | "Label image without label mode? …" | pattern of a label image read as a mask | rerun with `label-mode-cilia` if it is a label image |
-| "Label mode is on for the cilia, but X of the Y pieces are smaller than the minimum cilium size …" | label mode on an intensity image | turn label mode off |
+| "Label mode is on for the cilia, but X of the Y pieces are smaller than the minimum cilium size …" | label mode on an intensity image; also a ridge label image with many short pieces when the minimum cilium size is large | intensity image: turn label mode off; ridge labels: none, or lower the minimum size |
 | "N label(s) lie in several pieces and are analyzed as separate cilia …" | split labels, joining off | set a join gap |
 | "'by label ID …': N label(s) lie in several pieces in a frame, farther apart than …" | pooled pieces without bridge: no length there | raise the join gap |
 | "'by label ID …' needs label mode for the cilia; … connected … by overlap instead." | macro or settings file without label mode | add `label-mode-cilia` or choose linear assignment |
@@ -679,7 +690,7 @@ give an unsegmented copy of that channel as channel A or B. `[code]`
 - **Skeleton bridges** were tested on synthetic data and on ICC IF ridge labels (where joining changed little); a
   bridge that runs alongside another part of the skeleton can form an extra junction.
 - **A negative join gap** switches joining off with only a line in the ImageJ Log; the run goes on.
-- **A missing flag is never named:** in a hand-written macro without `smooth-skeleton`, lengths are those of v0.2.1.
+- **A missing flag is never named:** in a hand-written macro without `smooth-skeleton`, lengths are close to those of v0.2.1 (exceptions in §4.3).
 - **From a script, a wrong choice value** shows an error, and the run goes on with the default.
 - **Joining on a very noisy mask** can chain thousands of specks into one object (a 512 × 512 × 12 crop: 35,000
   pieces, skeleton over an hour). The notes come within minutes: stop, lower the gap or clean the mask.

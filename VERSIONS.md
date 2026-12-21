@@ -14,7 +14,7 @@ way that affects results, and which results can be combined.
 | tool | use | covered by this kit | scriptable |
 |---|---|---|---|
 | CiliaQ Preparator | **v0.2.1** | yes (`preparator/PREPARATOR_v0.2.1.md`) | macro, script and headless |
-| CiliaQ Editor | **v0.0.4** | yes | no (interactive only) |
+| CiliaQ Editor | **v0.0.4** | yes (`editor/EDITOR_v0.0.4.md`) | no (interactive only) |
 | CiliaQ, static and time-lapse images | **v0.2.2** | yes (`ciliaq/CILIAQ_v0.2.2.md`) | macro, script and headless `[release notes]` `[code]` |
 
 `[developer]`
@@ -64,7 +64,7 @@ way that affects results, and which results can be combined.
 10. **Preparator v0.2.1 thresholds:** its automatic thresholds per slice, of the projection and of 2D images equal
     ImageJ's Threshold dialog on every ImageJ version (also hysteresis low/high and expansion thresholds). Do not merge
     thresholded results of v0.2.1 with those of earlier versions in these modes; results made with ImageJ 1.54f or
-    older match v0.2.1's thresholds, but other v0.2.1 changes can still differ. The *stack histogram* mode, CUSTOM,
+    older match v0.2.1's thresholds, but other v0.2.1 changes can still differ, so do not merge those either. The *stack histogram* mode, CUSTOM,
     FRACTION, LOCAL FRACTION, PHANSALKAR, Canny 3D, ridge and spot detection are not affected. Details: `preparator/PREPARATOR_v0.2.1.md` §3.12. `[code]` `[measured]`
 11. **Divide by Background on a zero background, and 32-bit images with voxels that are not a number:** results
     differ between Preparator v0.2.1 and earlier versions in every threshold mode except the stack histogram (and
@@ -133,7 +133,7 @@ Known issues of v0.2.1 that remain: `preparator/PREPARATOR_v0.2.1.md` §3.11 and
 | version | date | changes that matter for results or use |
 |---|---|---|
 | **v0.2.2** | 2026-12 | **label mode** (label images, touching cilia apart) and **joining** of pieces with skeleton bridges; **time-lapse** (v0.2.0/v0.2.1: static images only): classic, linear assignment or by label ID, with a max frame gap; basal bodies tracked; **skeleton smoothing** over the reference distance; basal body matched to the nearer skeleton end; uncalibrated images fixed (#15); intensity thresholds fixed (too low before); normalised profiles and `Maximum span` computed; header counts fixed; notes per image in `_CQ_log.txt`; macros: a missing value takes its default with a note; scripts and headless runs on the active image; What's new dialog `[code]`. File: `ciliaq/CILIAQ_v0.2.2.md` |
-| v0.2.1 | 2024-10 | fixes a crash when there are more cilia than basal bodies |
+| v0.2.1 | 2024-10 | fixes a crash when there are more cilia than basal bodies, and the length of cilia without a usable skeleton that get a basal body (calibrated twice in v0.2.0) `[release notes]` `[code]` |
 | v0.2.0 | 2024-10 | macro options, recorder and headless mode; basal-stain orientation radius 3 → 1 (in the image's unit, normally µm); basal-body detection from a segmented channel, matching to cilia and skeleton extension to the basal body (static 2D and 3D images) `[developer]`; basal-body result columns and counts; intensity profiles moved from `_CQ.txt` to `_CQl.txt`; for 2D images, z-border exclusion switched automatically to x/y borders `[code]`; beta warning dialog |
 | **v0.1.7** | 2023-05 | **improved skeletonization and length**, especially for small cilia in 2D: 2D cilia skeletonized in 2D (before: in a 3D image with added empty planes), enough margin for the blur in each cilium's image (before: edge effects); biases before v0.1.7 were a few percent in long cilia and up to 100–200 % in very short ones — **do not mix skeleton results with earlier versions**; 3D overviews of static images saved as `.png`; faster. Dialog only (no macro or headless use) `[code]`; basal stain for orientation only, within 3 µm; time-lapse: frames connected by overlap in the fill, an object removed when any of its frames is below the minimum cilium size, time-averaged `_CQ.txt` plus per-cilium kinetics files `[code]`. File: `ciliaq/CILIAQ_v0.1.7.md`. |
 | v0.1.4 | 2020-12 | `_CQl.txt` output with tangent vectors and curvature (new setting: reference distance); loading settings from `_CQ.txt`; two-step dialog; results compatible with earlier versions |

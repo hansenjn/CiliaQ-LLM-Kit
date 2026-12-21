@@ -1,6 +1,6 @@
 # CiliaQ Preparator v0.2.0
 
-Superseded by `preparator/PREPARATOR_v0.2.1.md` — use this file only for CiliaQ Preparator v0.2.0.
+Superseded by `preparator/PREPARATOR_v0.2.1.md` — use this file only for CiliaQ Preparator v0.2.0 (and v0.1.2, §0 rule 2).
 
 **Kit version:** 0.0.3 · **Last updated:** December 2026
 **Verified against:** git tag `v0.2.0` of https://github.com/hansenjn/CiliaQ_Preparator
@@ -545,8 +545,8 @@ Hysteresis threshold(s) for channel 3
   different ImageJ versions can shift a threshold noticeably on sparse images. `[release notes]`
 - Reproducing an analysis exactly requires the same ImageJ version as recorded in `_CQP.txt`.
   `[release notes]`
-- **Read the Log window too.** v0.2.0 writes warnings there: inverted hysteresis thresholds, stack
-  handling that does not match the image, a reminder whenever Divide by Background is used (it
+- **Read the Log window too.** v0.2.0 writes warnings there: inverted hysteresis thresholds and stack
+  handling that does not match the image (macro runs; in dialog runs these two appear in the progress window), a reminder whenever Divide by Background is used (it
   fails on a zero background), both blurs switched on, a pre-blur not smaller than the
   rolling-ball radius, a custom threshold left at 0, and replaced macro values. In dialog runs the
   warnings also pop up as messages. `[code]`
@@ -589,8 +589,8 @@ as result rows, `ciliaq/CILIAQ_v0.2.1.md` §4.2) can then provide also a quantit
 - **Blurs are 2D only** — no smoothing along z but that is usually not a problem since most
   microscopes have a larger point spread function along z so microscopes naturally blur sub-
   diffraction-limit objects like cilia in the z direction. `[code]` `[developer]`
-- **`[input image is no stack]` on a z-stack** — threshold from the first slice only. The Log
-  warns. `[code]`
+- **`[input image is no stack]` on a z-stack** — threshold from the first slice only. A note
+  says so (Log in macros, progress window in dialog runs). `[code]`
 - **`c1-duplicate` in macros** — off unless the flag is written (as a bare word; `c1-duplicate=true` is off too),
   although the dialog ticks it by default. Without it the Editor cannot be used later. `[code]`
 - **`c<n>` is not the image channel** — `c1-` is the first segmented channel, whatever its number (§3.2). `[wiki]`
@@ -632,7 +632,7 @@ bridged gaps. Triangle was inclusive and Otsu strict, so hysteresis Triangle/Ots
 cilia, some only sparsely. Canny 3D (with Subtract Background only, since Canny blurs itself)
 detected all cilia plus some background, and fused close cilia more. Conclusion: choose the bias —
 hysteresis plus adding voxels in the Editor, or Canny 3D plus removing structures. `[wiki]`
-https://github.com/hansenjn/CiliaQ/wiki/Q&A:-How-to-find-an-appropriate-segmentation-method-for-my-data-sets-(2)%3F
+https://github.com/hansenjn/CiliaQ/wiki/Q&A:-How-to-find-an-appropriate-segmentation-method-for-my-data-sets-%282%29%3F
 
 **Example 3 — 3D culture with very variable intensity.** The user's setting (Subtract Background
 10 px, blur 0.5 px, RenyiEntropy on the MIP) missed thin, dim cilia. Subtract Background 5 px
@@ -640,14 +640,14 @@ removed more background while keeping all cilia; blur 0.5 px hardly closed gaps,
 was far too much. Li was inclusive and Otsu strict → hysteresis Li/Otsu. Runs with blur 1 and 2 px
 were compared: 2 px lost one cilium, so 1 px was chosen. Structures that could not be classified
 were kept for later removal. `[wiki]`
-https://github.com/hansenjn/CiliaQ/wiki/Q&A:-Finding-better-segmentation-settings-(Example-3)
+https://github.com/hansenjn/CiliaQ/wiki/Q&A:-Finding-better-segmentation-settings-%28Example-3%29
 
 **Example 4 — widefield (non-confocal) 3D image.** Default settings with Canny 3D included
 out-of-focus blur, so masks were wide and skeletons kinked. Subtract Background 5 px removed the
 out-of-focus signal (it removes objects wider than about 10 px) and kept the sharp cilia; a 1 px
 blur after it reconnected patchy cilia. In CiliaQ, a larger minimum object size removed small
 spots. Skeletons then followed the cilia. `[wiki]`
-https://github.com/hansenjn/CiliaQ/wiki/Q&A:-The-detected-ciliary-objects-(_RP_3D.tif-file)-are-much-wider-and-deformed-compared-to-how-I-see-the-cilia-in-the-image%3F-Why%3F
+https://github.com/hansenjn/CiliaQ/wiki/Q&A:-The-detected-ciliary-objects-%28_RP_3D.tif-file%29-are-much-wider-and-deformed-compared-to-how-I-see-the-cilia-in-the-image%3F-Why%3F
 
 **Example 5 — one stack, every threshold setting varied (method pages, November 2026).** An ICC IF image of cilia,
 2048 × 2048 px, 14 planes, 0.07 µm per pixel, 0.70 µm between planes; preprocessing in all runs: pre-blur 2,

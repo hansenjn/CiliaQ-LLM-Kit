@@ -1,6 +1,6 @@
 # CiliaQ v0.2.1
 
-Superseded by `ciliaq/CILIAQ_v0.2.2.md` — use this file only for CiliaQ v0.2.1.
+Superseded by `ciliaq/CILIAQ_v0.2.2.md` — use this file only for CiliaQ v0.2.1 (and v0.2.0, `00_START_HERE.md` §1).
 
 **Kit version:** 0.0.3 · **Last updated:** December 2026
 **Verified against:** git tag `v0.2.1` of https://github.com/hansenjn/CiliaQ (`CiliaQMain.java`)
@@ -27,6 +27,8 @@ Read `00_START_HERE.md` first. Its rules apply here too.
 6. **Calibrate the image first.** An uncalibrated image (unit "pixel", pixel size 1) gives 3× too long lengths
    and wrong orientation, bending and profiles (§8); set the real pixel size and z step. `[code]` `[measured]`
 7. **Know the issues in §8** before interpreting basal-body results, profiles or the header counts.
+8. **Label images of Preparator v0.2.1** (ridge detection, expansion from seeds) are read as masks here: touching
+   cilia join into one object. Use CiliaQ v0.2.2 with label mode for them (`ciliaq/CILIAQ_v0.2.2.md`). `[code]`
 
 ---
 
@@ -299,7 +301,7 @@ the BB count corresponds to cells. Fraction of ciliated cells: see the wiki Outp
 - **`Maximum span` is not computed:** the column after `Sphere radius` has no name and no values. `[code]`
   `[measured]`
 
-**IDs** are assigned in scan order (x, then y, then z) and appear in the result images; excluded
+**IDs** are assigned in scan order (by the first voxel found: plane by plane, then by x, then by y) and appear in the result images; excluded
 cilia are labelled in a different colour and have no result rows. `[wiki]` `[code]`
 
 ### 4.3 Checking a run

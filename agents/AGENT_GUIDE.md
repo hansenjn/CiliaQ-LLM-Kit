@@ -12,8 +12,9 @@ execute things. All rules of the kit still apply.
 
 ## 0. Rules for agents
 
-1. **What you may run:** CiliaQ Preparator v0.2.1 (or v0.2.0) by macro or script, in the GUI or headless
-   `[release notes]`; CiliaQ v0.2.2 by macro or script, for static and time-lapse images `[release notes]` `[code]`
+1. **What you may run:** CiliaQ Preparator v0.2.1 (or v0.2.0, with the keys and template of
+   `preparator/PREPARATOR_v0.2.0.md` §5.2; the templates here are for v0.2.1) by macro or script, in the GUI or
+   headless `[release notes]`; CiliaQ v0.2.2 by macro or script, for static and time-lapse images `[release notes]` `[code]`
    (older CiliaQ v0.2.1: static 2D/3D images only; v0.1.7: dialog only). **Never try to run the CiliaQ Editor** —
    it is interactive only. `[code]`
 2. **Never modify, move or delete the user's original data.** Work on copies (§1).
@@ -21,8 +22,12 @@ execute things. All rules of the kit still apply.
    feedback to the kit authors; you may only draft feedback for the user to send (§8). Opening an image yourself
    (e.g. reading a PNG or TIFF) sends it to your model provider: do not view images or overviews unless the user
    agrees; make them for the user to open. Text outputs (`_CQP.txt`, `_CQ.txt`, logs) hold no pixel data and you may
-   read them; they contain file names and results, so ask first if the user calls these confidential. The only
-   exception to "nothing leaves the machine" is another machine that the user provides for the run (§4.1).
+   read them; they also reach your model provider and contain file names and results, so ask first if the user calls
+   these confidential. Put no file, folder or sample names and no results into web searches. A working folder
+   inside a cloud-synced folder (Dropbox, OneDrive, iCloud, Google Drive) uploads what is written there: ask before
+   using one. In an online sandbox, files the user uploads are already with the provider: say so before they
+   upload. The only exception to "nothing leaves the machine" is another machine that the user provides for the
+   run (§4.1).
 4. **Ask before** installing or updating Fiji, plugins or update sites, changing Fiji's memory, and before long
    batch runs: time one image first, estimate the total, and ask before anything over about 10 minutes.
 5. **The user judges segmentation quality.** You can compute numbers and make overview images;
@@ -47,7 +52,11 @@ files. `[code]` Therefore:
   (CiliaQ's own outputs). Skip folders whose name contains `_CQ` (CiliaQ's time-lapse folders, also dated). Dated names: Preparator `<name>_CQP_<yyMMdd_HHmmss>`, CiliaQ
   `<input>_CQ_<yyMMdd_HHmmss>.txt` (likewise `s.txt`, `l.txt`, `_log.txt`); series of one file: `<name>_s<n>_CQP`.
   `[release notes]` `[code]`
-- Check free disk space before batch runs; `_CQP.tif` files are at least as large as the input.
+- Check free disk space before every run. The plugins write uncompressed TIFFs: `_CQP.tif` holds the original
+  channels, the segmented channels and the copies, so it can be far larger than a compressed input (a 13 MB file
+  of 2048 × 2048 px, 4 channels and 14 planes gave 0.7 GB with cilia and basal bodies segmented, each with a copy), and each CiliaQ run adds a `_CQ_RP.tif` of about the
+  same size and a `_CQ_SKL.tif`. Delete the image outputs of candidates no longer needed, with the user's
+  agreement. `[measured]`
 
 ---
 
@@ -94,6 +103,10 @@ Do these once and report the result to the user.
   close("*");
   eval("script", "System.exit(0);");
   ```
+
+Also check how many voxels of the cilia channel are exactly 0 and how many distinct values it has (e.g. with
+`getHistogram`, or numpy): most voxels at 0 or only a few hundred values in a 16-bit image mean a true zero
+background or rescaled intensities (`preparator/PREPARATOR_v0.2.1.md` §1 and §7); use the binary output style then.
 
 Check that slices and frames are not swapped (common after file conversions): compare with what the user expects
 (number of planes, number of time points). If they are swapped, fix them with `Image ▸ Hyperstacks ▸ Re-order
@@ -178,11 +191,16 @@ value is 0: in the test stack, 35 % of the mask voxels were exactly 0 in the raw
 have dropped them (a NOTE says so). Hysteresis needs the 3D ImageJ Suite (§2). Write every key you mean (a misspelt
 key such as `c1-mehtod` keeps its default without a warning; compare the report's settings with what you meant) and
 include `c1-duplicate`. Read the notes at the end of `_CQP.txt`. On the public test stack this line ran headless on
-the v0.2.1 release code (thresholds 985 / 4803, 15 cilia), with only the binary style's WARNING (§5).
+the v0.2.1 release code (thresholds 985 / 4803, 15 objects in CiliaQ), with only the binary style's WARNING (§5).
 See `preparator/PREPARATOR_v0.2.1.md` §3.4, §4 and §5. `[measured]` `[code]`
 
+The automatic thresholds can fail on sparse stacks whose background is mostly exactly 0: on one of three test
+stacks this template found no cilium (one bright blob was kept). If hysteresis finds nothing, only blobs, or broken
+cilia, compare with the ridge variant. `[measured]`
+
 **Variant for cilia that touch or cross: ridge detection** (one label per cilium, §3.6 of the Preparator file).
-Replace the preprocessing and method keys by these example values of the same stack; the width and the sensitivity
+Replace the preprocessing, method and stack lines (ridge detection does not use the stack handling) by these
+example values of the same stack; the width and the sensitivity
 in particular must be found for the user's images:
 
 ```javascript
@@ -193,7 +211,9 @@ in particular must be found for the user's images:
 ```
 
 Channel 3 is then a label image (one value per cilium). This variant ran headless on the same stack too (16 objects:
-the 12 traced cilia and short traces of round dots), with only the binary style's WARNING. `[measured]`
+the 12 traced cilia and short traces of round dots), with only the binary style's WARNING. On two other stacks with
+few cilia and many round dots the same values traced mostly rings and short pieces (35 and 41 objects for about 8
+and 6 cilia): raise the minimum length (e.g. 20) or compare with hysteresis, and count cilia by eye. `[measured]`
 
 ### 3.2 CiliaQ on the Preparator output
 
@@ -204,11 +224,10 @@ run("CiliaQ v0.2.2",
     "reconstruction-channel=3 join-gap=0 " +
     "measure-intensity-A channel-A=4 " +
     "minimum-cilium-size=10 increase-range-cilia " +
-    "exclude=[cilia touching x or y or z borders] " +
+    "exclude=[cilia touching x or y borders or whose thickest part is located at the z border] " +
     "minimum-size-intensity=1 increase-range-intensity " +
     "skeleton gauss-xy=2.000000 gauss-z=0.000000 distance-curvature=1.000000 smooth-skeleton " +
-    "tl-tracking=[classic pixel-based frame connection] max-tracking-distance=5.00 max-frame-gap=0 " +
-    "save-3D-whole-image");
+    "tl-tracking=[classic pixel-based frame connection] max-tracking-distance=5.00 max-frame-gap=0");
 close("*");
 eval("script", "System.exit(0);");
 ```
@@ -222,14 +241,22 @@ already) and `tl-tracking=[linear assignment (frame-to-frame)]` (needed for labe
   `[code]`
 - **Label mode** (`label-mode-cilia`) for label images of ridge detection or expansion from seeds; leave it out for
   masks of the threshold methods. `[code]`
+- **Exclusion:** the template excludes cilia touching the x/y borders and those whose thickest part lies in the first
+  or last plane (`ciliaq/CILIAQ_v0.2.2.md` §2.3). The dialog's default, `[cilia touching x or y or z borders]`, also
+  drops every cilium that only touches the first or last plane: on two of three test stacks it dropped clear cilia
+  lying on the lowest planes (3 of 5 and 4 of 10 objects), and on one of them the template's option kept all but one.
+  Read `# excluded:` in `_CQ.txt` and show the user which cilia were excluded. `[measured]`
 - **All CiliaQ flags are off unless written**, including those that are on in the dialog (`smooth-skeleton`,
   `measure-intensity-A`, …). A missing or misspelt flag gives no note. `[code]`
 - **A missing value key takes its default** (v0.2.1 stopped the run); the image's notes name it (`_CQ_log.txt`, or the
   console headless). A wrong choice value stops an ImageJ macro, but a script runs on with the default. `[code]`
-- Add `save-3D-whole-image` for the 3D overviews (`_CQ_RP_3D.png`, `_CQ_SKL_3D.png`). They are
-  written headless too. `[measured]`
-- This macro ran headless on the v0.2.2 release code on the output of §3.1 (15 cilia, 4 touching the z borders, so 11
-  result rows), with one expected note: channel 3 is a binary mask, so its own intensity columns are constant (measure
+- Add `save-3D-whole-image` for the 3D overviews (`_CQ_RP_3D.png`, `_CQ_SKL_3D.png`). They are written headless
+  too, but need much memory: on two stacks of 2048 × 2048 px and 14 planes, Fiji with 5 GB ran out of memory there,
+  after the result tables; `_CQ_log.txt` was missing although `_CQ.txt` names it, and the exit code was 0. Add them
+  only when the user asks for them and Fiji has ample memory: they always add processing time, and they help the
+  user, not the agent. `[measured]` `[developer]`
+- This macro ran headless on the v0.2.2 release code on the output of §3.1, then with the dialog's exclusion (15
+  objects, 4 touching the z borders, so 11 result rows), with one expected note: channel 3 is a binary mask, so its own intensity columns are constant (measure
   intensities in channel A, the copy). With the ridge changes, on the ridge variant's output: no note, 16 result rows.
   `[measured]`
 - See `ciliaq/CILIAQ_v0.2.2.md` §2 and §4.
@@ -239,7 +266,8 @@ already) and `tl-tracking=[linear assignment (frame-to-frame)]` (needed for labe
   touching x or y borders]` in CiliaQ; with the z-stack keys both give a note. For 2D time-lapses keep
   `c1-stack=[apply threshold determined in a maximum-intensity-projection]`: *input image is no stack* would apply
   frame 1's threshold to every frame (`preparator/PREPARATOR_v0.2.1.md` §3.3).
-- **Out of memory:** no output and `OutOfMemoryError` in the log. Check the free memory; raising Fiji's memory
+- **Out of memory:** no output and `OutOfMemoryError` in the log, or ImageJ's message `<Out of memory>` … `Memory &
+  Threads` after a partial output, with exit code 0; count both as failed runs. Check the free memory; raising Fiji's memory
   changes the installation (ask first, rule 4).
 
 ---
@@ -256,7 +284,9 @@ already) and `tl-tracking=[linear assignment (frame-to-frame)]` (needed for labe
    thresholds, stack-handling mismatch, `unknown value … using …`, refusals). An image that fails before it is saved
    has no `_CQP.txt`: then the log holds the error.
 4. **Run CiliaQ with one fixed setting** on all candidates, so differences come from the
-   segmentation only.
+   segmentation only. Between a mask candidate (threshold methods) and a label candidate (ridge, expansion) label
+   mode must differ (on for labels, off for masks); keep everything else the same for the comparison, gauss-xy
+   included, and say so. Run the chosen candidate afterwards with its own values (§3.2).
 5. **Summarise the numbers per candidate:** foreground fraction of the segmented channel (threshold methods only; for ridge and spot channels compare
    CiliaQ objects and the images), number of
    cilia and excluded cilia, cilia without length, median length, branches, and the notes in `_CQ_log.txt`. In
@@ -269,6 +299,12 @@ already) and `tl-tracking=[linear assignment (frame-to-frame)]` (needed for labe
    which files to open. Point out where candidates differ.
 7. **Let the user decide**, change one thing, repeat. When a setting is chosen, test it on several
    further images before a batch run.
+
+**Several images, one setting: choose the preprocessing on several images.** For a data set, the preprocessing
+often decides whether one setting works across the images. Test it on typical, dim, bright and crowded images of
+the data set, not only on the most difficult region of one image (`preparator/PREPARATOR_v0.2.1.md` §4 Step 3), and
+aim for a preprocessing that makes the images more alike (similar background and contrast of the cilia), so that one
+threshold or ridge setting fits them all. `[developer]`
 
 **Data sets with empty or sparse fields: fix the values that adapt to each image** `[measured]` `[developer]`.
 Automatic thresholds and the ridge thresholds follow each image's brightness. In an image with few or no cilia they
@@ -326,7 +362,7 @@ only when the user provides it and asks; never copy data there yourself.
   understood`, `these keys were not read`, `contradict each other`, `could not read`, `This image was not processed`, `FAILED`,
   `must be given`, `neither '`, `must be changed before the run can start`,
   and the `WARNING` / `NOTE` / `ERROR` lines at the end of `_CQP.txt`; CiliaQ `defaults were used`, `not numbers`,
-  `is not valid. Valid values are`, `must be numbers of 0 or more`, `ERROR`, `no image open`, `could not determine the output path`,
+  `is not valid. Valid values are`, `must be numbers of 0 or more`, `ERROR`, `Out of memory`, `no image open`, `could not determine the output path`,
   `is no image`, `Unrecognized command` (the last four come before the image is opened: console only, no file), and
   every line of `<name>_CQP_CQ_log.txt`. `[code]`
 - **The binary style's WARNING:** with the binary segmentation style (as in the templates of §3.1), every report
@@ -336,7 +372,8 @@ only when the user provides it and asks; never copy data there yourself.
 - **Label images need label mode in CiliaQ v0.2.2** (`label-mode-cilia`), and Preparator label time-lapses need
   `tl-tracking=[linear assignment (frame-to-frame)]`, never "by label ID" (labels are numbered anew in every frame).
   `[code]` `[developer]`
-- **CiliaQ v0.2.2 macros:** a missing flag is never named (without `smooth-skeleton`, lengths are those of v0.2.1);
+- **CiliaQ v0.2.2 macros:** a missing flag is never named (without `smooth-skeleton`, lengths are close to those of v0.2.1, with the
+  exceptions in `ciliaq/CILIAQ_v0.2.2.md` §4.3, and still not to be pooled with them, §5.4);
   a negative join gap switches joining off with only a Log line; from a script a wrong choice value runs on with the
   default. `[code]`
 - **Uncalibrated images:** CiliaQ v0.2.1 and older give 3× too long skeleton lengths and wrong orientation, bending
@@ -347,7 +384,9 @@ only when the user provides it and asks; never copy data there yourself.
   has normalised profiles of 0, ignores `minimum-basal-body-size`, converts basal-body z with the pixel width and
   stops on an image without basal bodies (`ciliaq/CILIAQ_v0.2.1.md` §8, `VERSIONS.md` §5); CiliaQ v0.1.7 filters
   "Minimum size (A/B)" above 1 only in the first frame. `[code]` `[measured]`
-- **Version-specific command names:** after an upgrade, update every `run("… vX.Y.Z", …)`.
+- **Version-specific command names:** after an upgrade, update every `run("… vX.Y.Z", …)`, but only to a version
+  this kit covers; otherwise stop and tell the user (`00_START_HERE.md` §0 rule 2). Never change versions in the
+  middle of a data set.
 - **Repeated runs overwrite outputs** unless the date options are used.
 - **One run per Fiji:** a second Preparator run is refused while one runs; closing the progress window stops before
   the next image (the current image finishes and is written). `[code]` `[measured]`

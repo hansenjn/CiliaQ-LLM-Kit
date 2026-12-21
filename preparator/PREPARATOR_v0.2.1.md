@@ -8,8 +8,8 @@ pages and Q&As, CiliaQ SOP, CiliaQ paper
 
 Read `00_START_HERE.md` first. Its rules apply here too.
 
-**Sections of this file.** This file is long (about 1,290 lines); read it to the end before answering, or jump to the
-section you need.
+**Sections of this file.** This file is long (about 1,300 lines); read it to the end before answering. If you cannot, read at
+least §0, §4 and the part of §3 for the method in question.
 
 - §0 Instructions to the assistant: the rules for Preparator questions.
 - §1 What the Preparator does: masks, output styles, label outputs, channel marks, output files, batches.
@@ -34,13 +34,14 @@ section you need.
    falls back to a default with a warning (§3.11); it does not stop the run. A value that cannot work (e.g. a ridge
    width of 0, a maximum filament length below the minimum) is refused before the run, and a macro ends there. A
    misspelt key (e.g. `c1-mehtod`) is not recognised and gets no warning: its setting keeps the default.
-2. **Check the version.** This file describes v0.2.1. For **v0.2.0** use `PREPARATOR_v0.2.0.md`: v0.2.0 has none
+2. **Check the version.** This file describes v0.2.1. For **v0.2.0** use `preparator/PREPARATOR_v0.2.0.md`: v0.2.0 has none
    of the new methods (ridge, spot, expansion, PHANSALKAR, FRACTION), no median filter, no per-slice stack handling,
    no third segmentation style, no 16-bit histogram option, and reads macros differently (§3.11). Its automatic
    thresholds per slice, of the projection and of 2D images are one histogram bin lower than v0.2.1's on ImageJ 1.54g
    and later (§3.12): do not merge results of the two versions. For older versions, follow the rules in that file.
 3. **Choose the segmentation method from what the structures look like and what will be measured (§4, Step 4):**
-   separated cilia → start with hysteresis (§5.2); cilia that touch or cross, or that every threshold breaks into
+   separated cilia → start with hysteresis (§5.2; if it finds nothing or only blobs, as on some sparse stacks with a
+   zero background, try ridge detection); cilia that touch or cross, or that every threshold breaks into
    pieces → ridge detection (for length, count, orientation, centre-line intensity) or expansion from ridge seeds
    (for volume, whole-cilium intensity); dots → spot detection; uneven background → Subtract Background first, a
    local method only if that fails. Ridge and expansion outputs cannot be edited in the Editor.
@@ -346,7 +347,7 @@ shared state); for parallel runs, use a second copy of Fiji. Macro keys carry th
 | `5 Parallel rule` | `c1-ridge-parallel-rule` (flag) | off | split filaments running closely side by side |
 | `--> Turn release` | `c1-ridge-no-turn-release` (flag = off) | on | keep a folded filament as one (with the parallel rule) |
 | `6 Short pieces (<2*width & adjacent)` | `c1-ridge-short-pieces` = `join`, `drop` or `apart` | join | short separate pieces next to a filament |
-| `7 Trim forks at filament ends (width; 0 = off; in-focus/3D only)` | `c1-ridge-trim-forks` | 1.5 | z-stacks with in-focus or 3D only (*Classic 2D* and single planes are not trimmed): forks and blobs of short lines at each end of a filament are trimmed. How: (1) the two points farthest apart are the filament's ends; (2) at each end, the end mesh is entered at its first branch point (within this many widths of the end); (3) a straight line runs to the centre of the mesh's own dense part, the rest of the mesh is dropped; (4) an object that is one single mesh becomes its centre point; (5) an object stays untouched only if the trim would leave less than half a width. The line then ends in the middle of the end blob, which matched hand-traced cilium lengths better (+4 instead of +13 px). Raise it for longer forks; 0 = off |
+| `7 Trim forks at filament ends (width; 0 = off; in-focus/3D only)` | `c1-ridge-trim-forks` | 1.5 | z-stacks with in-focus or 3D only (*Classic 2D* and single planes are not trimmed): forks and blobs of short lines at each end of a filament are trimmed. How: (1) the two points farthest apart are the filament's ends; (2) at each end, the end mesh is entered at its first branch point (within this many widths of the end); (3) a straight line runs to the centre of the mesh's own dense part, the rest of the mesh is dropped; (4) an object that is one single mesh becomes its centre point; (5) an object stays untouched only if the trim would leave less than half a width. The line then ends in the middle of the end blob, which matched hand-traced cilium lengths better (+4 instead of +13 px). Raise it for longer forks, but it counts in widths (3 × width 12 = 36 px): at 3, a test lost every clear cilium of one stack and shortened others `[measured]`; 0 = off |
 | advanced: `Maximum filament length (px, 0 = unlimited)` | `c1-ridge-max-length` | 0 = unlimited | the same real length; objects longer than this are dropped (whole, not cut into pieces); set it a few px above the longest cilium; a value below the minimum is refused |
 | advanced: `Z-profile smoothing (px, 0 = automatic)` | `c1-ridge-z-smoothing` | 0 = automatic | in-focus and 3D: smoothing of each point's brightness profile through z; 0 = the sigma derived from the width |
 | advanced: turn release `Angle`, `Tangent`, `Continuity` | `c1-ridge-turn-angle`, `-turn-tangent`, `-turn-continuity` | 25, 2.0, 0.9 | |
@@ -364,9 +365,10 @@ median of the preprocessed channel (for dark lines: the median minus the 0.1st p
 is used. `High contrast` = contrast sensitivity × signal range: the brightness step a line needs to start a filament.
 `Low contrast` = 0.6 × `High contrast`: the step needed to continue one. Sigma and the upper and lower threshold are
 derived from these two and the width. "Raw signal range / noise: not measurable" means the raw channel has no
-measurable noise (e.g. most voxels exactly 0); the signal/noise check is then skipped. Rule of thumb `[guess]`: if
-`High contrast` lies far above the channel's 99.9th percentile (given in the report), few or no lines can pass, and
-the result is "found NO filaments": lower the sensitivity (try steps of a factor of 3–10).
+measurable noise (e.g. most voxels exactly 0); the signal/noise check is then skipped. `High contrast` can lie
+far above the channel's 99.9th percentile (given in the report) and still find every visible cilium (10–36 times in
+three test z-stacks at the sensitivities used there), so comparing the two does not predict the result. If the result is
+"found NO filaments", lower the sensitivity (try steps of a factor of 3–10). `[measured]`
 
 **Ridge labels are drawn lines** `[code]`: each traced centre line is drawn about 3 px wide (with *Estimate width*
 off, as in the example; with it on, at the locally estimated width). In CiliaQ, length, orientation, bending and
@@ -387,7 +389,8 @@ sigma and thresholds for the data set (below).
 **Example (one ICC IF z-stack, 14 cilia, 12 of them hand-traced, 0.07 µm per pixel; not a setting for the user's data):** median 1, pre-blur 3,
 Subtract Background 15; width 12 (raw cilia about 5 px wide), contrast sensitivity 36, minimum length 10, *Estimate
 width* off. Every hand-traced cilium became one object; widths 10–14 at sensitivities 32–40 worked as well, so the
-result does not hinge on exact values. Macro:
+result does not hinge on exact values. On two other ICC IF stacks with few cilia and many round dots, the same
+values traced mostly rings and short pieces: raise the minimum length (20 px) or compare with hysteresis. `[measured]` Macro:
 `channels=1 c1-nr=3 c1-duplicate c1-median=1 c1-preblur=3 c1-subtract-bg=15 c1-method=[RIDGE DETECTION (filaments)]
 c1-ridge-width=12 c1-ridge-sensitivity=36 c1-ridge-min-length=10 c1-ridge-no-estimate-width c1-ridge-z=in-focus`
 
@@ -421,8 +424,13 @@ split cilia more often (use 2–3 only where cell texture is traced); a pre-blur
   7–28 % on the 4 most crowded or brightest. Tune the sensitivity on a few typical images, read `Sigma`,
   `Upper threshold` and `Lower threshold` from their `_CQP.txt`, and pass the median of each, all three (`c1-ridge-sigma=`, `c1-ridge-upper=`,
   `c1-ridge-lower=`) for every image: on the same 29 stacks at least 94 % of the cilia on every stack. Check the dimmest
-  and the brightest image. Images with few or no filaments need the same (their derived thresholds come out too low).
-  Tissue IF images (2D, 0.5–1 µm per pixel) did not need it in the test. Where the fields of a data set differ much in
+  and the brightest image. The signal range is also lower where the cells fill only a few planes of a stack (in a
+  test, a stack with cells in its lowest planes had about a third of the range of two others), so one sensitivity
+  does not transfer between such stacks. The faintest typical image limits the upper threshold: above its own tuned
+  value its dim cilia broke or vanished. Compare lengths too, not only counts: on the brightest of three stacks a
+  fixed upper threshold at less than half its own value kept the count but made 3 of 5 cilia 2–2.5 µm longer (the
+  trace steps between planes); the copy rule reduced this. `[measured]` Images with few or no filaments need fixed thresholds too (their derived thresholds come out too low).
+  Tissue IF images (2D, 0.5–1 µm per pixel) did not need fixed thresholds in the test. Where the fields of a data set differ much in
   density, take the median of the values derived on several well-stained images, and leave out images whose derived
   thresholds lie far below the others (fields with few or no filaments). Fixed values need images stained and acquired
   the same way, without strong batch effects: compare typical images of each batch (plate, slide, day) first, and fix
@@ -456,8 +464,9 @@ split cilia more often (use 2–3 only where cell texture is traced); a pre-blur
 - **Minimum length:** just below the shortest real filament; it removes short noise lines. It judges the trimmed
   object, so short cilia keep only their real length. For noisy ICC IF z-stacks of cilia at about 0.07 µm per pixel,
   10 px kept every hand-traced cilium (the shortest about 0.9 µm); 20 px lost the two shortest; the default 5 px added
-  many pieces shorter than 10 px on some images. Bright round dots in the cilia channel are artefacts, not cilia; the
-  detector traces each as a small ring of 15–25 px, so at 10 px they stay (9–37 per image on three of seven test
+  many pieces shorter than 10 px on some images. Bright round dots in the cilia channel were artefacts there; elsewhere a
+  dot can be a cilium standing along z (check a side view, §4 Step 2). The detector traces each dot as a small ring
+  (outline 15–25 px; its measured length is about half) or a short trace, so at 10 px they stay (9–37 per image on three of seven test
   stacks). On such images raise the minimum until these rings are dropped (20 px did in that test), or let CiliaQ remove
   cilia without a basal body.
 
@@ -495,7 +504,8 @@ spot**. Macro keys carry the prefix `c1-spot-`. `[code]`
   dimmest basal body you want rises above its background **on the original image** (sharpest plane, small circle on
   it vs next to it), not the preprocessed one, and start the contrast at about a tenth of it. 4. Change it by about a
   factor of 2. 5. Check that the brightest basal bodies have one spot each: very bright ones can get extra spots on
-  their out-of-focus ring at low contrast.
+  their out-of-focus ring at low contrast. A low contrast can also add spots under bright dots of the cilia channel,
+  which CiliaQ then links to those dots as basal bodies; check the spots of a candidate on several images.
 - **Example (one ICC IF z-stack, 34 basal bodies, 0.07 µm per pixel; not a setting for the user's data):** diameter
   8 px; median 1, pre-blur 5, Subtract Background 15. The dimmest basal body rose 2,138 above its background on the
   original (692 after the preprocessing; the preprocessing shrinks the rise unevenly, so the rule uses the original). Contrast 150 and 300 found all 34 basal bodies, 75 added 22 extra spots, 600 (the
@@ -759,6 +769,10 @@ before background removal (pre-blur, step 2) or after it (additional blur, step 
 only if needed, and leave out every step that is not needed. If you choose a pre-blur, apply it before Subtract
 Background in the live test too, as the Preparator does (§2).
 
+**For a data set, test the preprocessing on several images** (typical, dim, bright, crowded), not only on one: it
+often decides whether one setting works for all of them. Aim for a preprocessing that makes the images more alike
+(similar background and contrast of the cilia). `[developer]`
+
 The Fiji commands below are the ones the Preparator runs, plane by plane: the same median filter, Gaussian blur and
 Subtract Background (only the radius set, its other options off). `[code]` The Preparator applies them to each slice
 and then thresholds a projection of the *processed* stack (with the default stack handling), so testing on a
@@ -922,9 +936,11 @@ zoom in, and check that each basal body has one spot and the brightest ones not 
   positives. `[wiki]`
 - Structures that even the user cannot classify can be kept and removed later: in the Editor (not for label outputs),
   or by excluding their IDs from CiliaQ results. `[wiki]`
-- Compare the candidates also by their CiliaQ results, with one fixed CiliaQ setting (§6.3).
+- Compare the candidates also by their CiliaQ results, with one fixed CiliaQ setting (§6.3; label mode on only for
+  label candidates).
 - **Check the chosen setting on several images of the data set** before processing all of it, and then use one
-  setting for the whole data set. `[wiki]`
+  setting for the whole data set. `[wiki]` If it fails on some images, revisit the preprocessing (Step 3) before the
+  thresholds. `[developer]`
 - **Ridge detection on a data set:** tune the sensitivity on a few typical images, then pass the median of their `Sigma`,
   `Upper threshold` and `Lower threshold` for every image, and check the dimmest and the brightest image (§3.6). With
   the sensitivity alone, crowded or bright fields lost most cilia in the tests. `[measured]`
@@ -1026,7 +1042,10 @@ skeleton gauss-xy=1.0 gauss-z=0.0 distance-curvature=1.0 smooth-skeleton
 ```
 
 (For a time-lapse, add `tl-tracking=[linear assignment (frame-to-frame)] max-tracking-distance=5.0 max-frame-gap=0`;
-to measure the basal-body stain too, add `measure-intensity-B channel-B=6`.) `remove=[nothing …]` keeps every cilium:
+to measure the basal-body stain too, add `measure-intensity-B channel-B=6`.) The basal-body distance of 2.0 µm
+suited that stack; raise it to about 3 µm if basal bodies at the base of their cilia stay unassigned (the distance
+is 3D, `ciliaq/CILIAQ_v0.2.2.md` §3.6). The agent guide's CiliaQ template uses the thickest-part z exclusion instead
+of the x/y/z one used here (`agents/AGENT_GUIDE.md` §3.2). `remove=[nothing …]` keeps every cilium:
 the default removes cilia without a basal body (and basal bodies without a cilium), which defeats the question "does each cilium have one?". Reading the
 result (`<name>_CQP_CQ.txt`): a cilium has a basal body when its basal-body columns are filled; rows with empty cilium
 columns are basal bodies without a cilium (centrosomes of cells without a cilium, or false spots).
@@ -1137,8 +1156,8 @@ specks. `[measured, internal data]`
 lines and single voxels (§1, §3.6), so there compare the objects in CiliaQ and look at the images instead. `[code]`
 
 So: compare candidates, reason about their differences, and let the user's eyes decide which end is right. CiliaQ
-v0.2.2 can then add a quantitative check. Run it with one fixed setting on every candidate, so that differences come
-from the segmentation only, and compare the number of cilia and of excluded cilia, the cilia without length, the
+v0.2.2 can then add a quantitative check. Run it with one fixed setting on every candidate (label mode on only for label
+images), so that differences come from the segmentation only, and compare the number of cilia and of excluded cilia, the cilia without length, the
 lengths and the branches (`ciliaq/CILIAQ_v0.2.2.md`). Count cilia from the header counts of `_CQ.txt`: cilia with
 result rows = `of total #` − `# excluded:` − `# cilia excluded by the BB filter:` (`ciliaq/CILIAQ_v0.2.2.md` §4.2). Do
 not count result rows: with segmented basal bodies, rows can also be basal bodies without a cilium. For ridge labels,
@@ -1228,20 +1247,20 @@ staining; Otsu on the raw projection kept background and missed cilia. Subtract 
 strict, so hysteresis Triangle / Otsu detected most cilia, some only sparsely. Canny 3D (with Subtract Background
 only, since Canny 3D blurs itself) detected all cilia plus some background, and fused close cilia more. Conclusion:
 choose the bias: hysteresis plus adding voxels in the Editor, or Canny 3D plus removing structures. `[wiki]`
-https://github.com/hansenjn/CiliaQ/wiki/Q&A:-How-to-find-an-appropriate-segmentation-method-for-my-data-sets-(2)%3F
+https://github.com/hansenjn/CiliaQ/wiki/Q&A:-How-to-find-an-appropriate-segmentation-method-for-my-data-sets-%282%29%3F
 
 **Example 3 — 3D culture with very variable intensity.** The user's setting (Subtract Background 10 px, blur 0.5 px,
 RenyiEntropy on the projection) missed thin, dim cilia. Subtract Background 5 px removed more background while keeping
 all cilia; a blur of 0.5 px hardly closed gaps, 1–2 px did, 5 px was far too much. Li was inclusive and Otsu strict,
 so hysteresis Li / Otsu. Runs with blur 1 and 2 px were compared: 2 px lost one cilium, so 1 px was chosen. Structures
 that could not be classified were kept for later removal. `[wiki]`
-https://github.com/hansenjn/CiliaQ/wiki/Q&A:-Finding-better-segmentation-settings-(Example-3)
+https://github.com/hansenjn/CiliaQ/wiki/Q&A:-Finding-better-segmentation-settings-%28Example-3%29
 
 **Example 4 — widefield (non-confocal) 3D image.** Canny 3D at the default settings included out-of-focus blur, so
 masks were wide and skeletons kinked. Subtract Background 5 px removed the out-of-focus signal (it removes objects
 wider than about 10 px) and kept the sharp cilia; a 1 px blur after it (the additional blur, step 5) reconnected
 patchy cilia. In CiliaQ, a larger minimum cilium size removed small spots. Skeletons then followed the cilia. `[wiki]`
-https://github.com/hansenjn/CiliaQ/wiki/Q&A:-The-detected-ciliary-objects-(_RP_3D.tif-file)-are-much-wider-and-deformed-compared-to-how-I-see-the-cilia-in-the-image%3F-Why%3F
+https://github.com/hansenjn/CiliaQ/wiki/Q&A:-The-detected-ciliary-objects-%28_RP_3D.tif-file%29-are-much-wider-and-deformed-compared-to-how-I-see-the-cilia-in-the-image%3F-Why%3F
 
 Where cilia touched (Examples 1 and 2) or broke into pieces, v0.2.1 adds ridge detection and expansion from ridge
 seeds as candidates to compare (§4, Step 4). For off-focus blur (Example 4), the wiki page now also has an update for
@@ -1256,7 +1275,7 @@ Background 15; MIP stack handling unless stated; binary output; objects counted 
 `[wiki]` `[measured]`
 
 The table gives the v0.2.1 numbers; those of v0.2.0 (projection thresholds one bin lower, §3.12) are in
-`PREPARATOR_v0.2.0.md` §9.
+`preparator/PREPARATOR_v0.2.0.md` §9.
 
 | run | thresholds | objects | what it looked like |
 |---|---|---|---|
@@ -1296,7 +1315,7 @@ Method pages with measured examples (they describe the newest version and may si
 - CiliaQ's settings and results: `ciliaq/CILIAQ_v0.2.2.md` (label mode for ridge and expansion outputs).
 - Manual correction: `editor/EDITOR_v0.0.4.md`.
 - Running headless or in batch by an agent: `agents/AGENT_GUIDE.md`.
-- Preparator v0.2.0 and older: `PREPARATOR_v0.2.0.md`.
+- Preparator v0.2.0 and older: `preparator/PREPARATOR_v0.2.0.md`.
 - The written tutorial for users, with screenshots of every dialog:
   https://github.com/hansenjn/CiliaQ/wiki/Tutorial-CiliaQ-Preparator (point beginners to it).
 - How the automatic threshold methods work (Triangle, Otsu, MinError explained on one image; all 17 compared; images

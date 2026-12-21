@@ -75,7 +75,9 @@ Each version of the kit is published as a
 | choose CiliaQ settings or interpret results | `preparator/PREPARATOR_v0.2.1.md` and `ciliaq/CILIAQ_v0.2.2.md` |
 | analyse time-lapse images | `preparator/PREPARATOR_v0.2.1.md` and `ciliaq/CILIAQ_v0.2.2.md` |
 | check which versions to use or whether results can be combined | `VERSIONS.md` |
-| work with an older version (Preparator v0.2.0, CiliaQ v0.2.1 or v0.1.7 are supported by the kit) | its file (`preparator/PREPARATOR_v0.2.0.md`, `ciliaq/CILIAQ_v0.2.1.md`, `ciliaq/CILIAQ_v0.1.7.md`) and `VERSIONS.md` |
+| work with Preparator v0.2.0 (or v0.1.2), e.g. to reproduce an older analysis | `preparator/PREPARATOR_v0.2.0.md` and `VERSIONS.md` |
+| work with CiliaQ v0.2.1 (or v0.2.0), e.g. to reproduce an older analysis | `ciliaq/CILIAQ_v0.2.1.md` and `VERSIONS.md` |
+| work with CiliaQ v0.1.7, e.g. to reproduce an older analysis | `ciliaq/CILIAQ_v0.1.7.md` plus `ciliaq/CILIAQ_v0.2.1.md` (it describes the settings both versions share) and `VERSIONS.md` |
 
 Not sure? Attach `00_START_HERE.md` alone — it tells the assistant which file it needs.
 
@@ -84,7 +86,8 @@ Not sure? Attach `00_START_HERE.md` alone — it tells the assistant which file 
 You never need to upload your images. The assistant works from your description, from what you see
 in Fiji, and from the small text files the plugins write (settings and thresholds, no image data).
 Sharing a screenshot can help, but that is your choice — keep unpublished data private if you need
-to. Agents run CiliaQ on your own computer; nothing has to leave it. The kit instructs agents never to
+to. Agents run CiliaQ on your own computer; your images do not have to leave it (text outputs the agent reads go to
+its model provider). The kit instructs agents never to
 upload, post or send anything, including feedback to us (`agents/AGENT_GUIDE.md` §0).
 
 ## Versions covered
